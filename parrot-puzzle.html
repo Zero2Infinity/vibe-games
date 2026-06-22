@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Parrot Puzzle</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://images.unsplash.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #fdf6e3 0%, #f5e6d3 50%, #e8f0f5 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 4px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #app {
+      width: 100%;
+      height: 100%;
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 10px 14px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid rgba(0,0,0,0.06);
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #2d9cdb, #27ae60);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      white-space: nowrap;
+    }
+
+    .back-link {
+      font-size: 0.85rem;
+      color: #2d9cdb;
+      text-decoration: none;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px 12px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+
+    .controls label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #555;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .controls select {
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 2px solid #ddd;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: white;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .controls select:focus {
+      border-color: #2d9cdb;
+    }
+
+    .btn {
+      padding: 5px 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2d9cdb, #27ae60);
+      color: white;
+      box-shadow: 0 4px 12px rgba(45,156,219,0.3);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 6px 20px rgba(45,156,219,0.4);
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #666;
+      white-space: nowrap;
+    }
+
+    #factBar {
+      background: linear-gradient(135deg, #fef9e7, #fdebd0);
+      border-radius: 8px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      line-height: 1.3;
+      border-left: 4px solid #f39c12;
+      flex-shrink: 0;
+      min-height: 0;
+    }
+
+    #factBar .species-name {
+      font-weight: 700;
+      color: #2c3e50;
+      white-space: nowrap;
+    }
+
+    #factBar .species-sci {
+      font-style: italic;
+      color: #7f8c8d;
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+
+    #factBar .fact-text {
+      color: #555;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #factBar .fact-icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .btn-speaker {
+      background: none;
+      border: none;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      transition: transform 0.15s;
+      line-height: 1;
+      opacity: 0.7;
+    }
+
+    .btn-speaker:hover {
+      opacity: 1;
+    }
+
+    .btn-speaker:active {
+      transform: scale(0.9);
+    }
+
+    .btn-speaker.speaking {
+      animation: pulse 0.6s ease-in-out infinite;
+      opacity: 1;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.25); }
+    }
+
+    #gameArea {
+      display: flex;
+      gap: 14px;
+      align-items: stretch;
+      justify-content: center;
+      flex: 1;
+      min-height: 0;
+      touch-action: none;
+    }
+
+    #gameArea.mobile-layout {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    #board {
+      display: grid;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+      background: #eee;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .cell {
+      border: 1px solid rgba(255,255,255,0.3);
+      background-repeat: no-repeat;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      position: relative;
+    }
+
+    .cell.filled {
+      opacity: 1 !important;
+      animation: pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .cell.hint {
+      opacity: 0.12;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.85); }
+      60% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    #poolContainer {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #poolHeader {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      padding: 0 2px;
+      flex-shrink: 0;
+    }
+
+    #poolHeader .pool-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #777;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-shuffle {
+      background: rgba(0,0,0,0.06);
+      color: #555;
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-shuffle:hover {
+      background: rgba(0,0,0,0.1);
+    }
+
+    .btn-shuffle:active {
+      transform: scale(0.95);
+    }
+
+    #pool {
+      flex: 1;
+      min-height: 60px;
+      background: rgba(0,0,0,0.03);
+      border-radius: 12px;
+      border: 2px dashed rgba(0,0,0,0.1);
+      padding: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #pool:empty:not(.shuffling) {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #pool:empty:not(.shuffling)::after {
+      content: '✨ All pieces placed!';
+      font-size: 1rem;
+      font-weight: 600;
+      color: #999;
+    }
+
+    .piece {
+      border-radius: 6px;
+      cursor: grab;
+      background-repeat: no-repeat;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      touch-action: none;
+      flex-shrink: 0;
+      will-change: transform;
+    }
+
+    .piece:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      z-index: 2;
+    }
+
+    .piece.dragging {
+      position: fixed;
+      z-index: 1000;
+      cursor: grabbing;
+      transform: scale(1.1);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      transition: none;
+      border-radius: 8px;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .piece.returning {
+      transition: left 0.3s ease, top 0.3s ease;
+      z-index: 1;
+    }
+
+    #loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      gap: 14px;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #e0e0e0;
+      border-top-color: #2d9cdb;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #loading p {
+      font-size: 1rem;
+      color: #888;
+      font-weight: 500;
+    }
+
+    #victoryOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    #victoryOverlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .victory-content {
+      background: white;
+      border-radius: 24px;
+      padding: 28px 32px;
+      text-align: center;
+      max-width: 380px;
+      width: 90%;
+      transform: scale(0.6) translateY(20px);
+      transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+
+    #victoryOverlay.show .victory-content {
+      transform: scale(1) translateY(0);
+    }
+
+    .victory-content h2 {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+
+    .victory-content .trophy {
+      font-size: 3rem;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .victory-content p {
+      font-size: 0.95rem;
+      color: #666;
+      margin-bottom: 3px;
+    }
+
+    .victory-content .fact-section {
+      margin: 12px 0 8px;
+      padding: 8px 10px;
+      background: #fef9e7;
+      border-radius: 10px;
+      border-left: 3px solid #f39c12;
+      text-align: left;
+      font-size: 0.85rem;
+      color: #555;
+      line-height: 1.4;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .victory-content .fact-section .fact-text-inner {
+      flex: 1;
+    }
+
+    .victory-content .fact-section .fact-label {
+      font-weight: 700;
+      color: #2c3e50;
+      font-size: 0.75rem;
+      margin-bottom: 2px;
+    }
+
+    .victory-content .btn {
+      margin-top: 8px;
+      padding: 10px 28px;
+      font-size: 1rem;
+    }
+
+    .confetti-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1999;
+      overflow: hidden;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      animation: confettiFall 3s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        opacity: 1;
+        transform: translateY(-10px) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(100vh) rotate(720deg);
+      }
+    }
+
+    @media (max-width: 768px) {
+      body { padding: 4px; }
+      #app { padding: 10px 12px; border-radius: 14px; gap: 6px; }
+      header { gap: 4px 10px; padding-bottom: 6px; }
+      header h1 { font-size: 1rem; }
+      #factBar { font-size: 0.75rem; padding: 4px 8px; gap: 6px; border-left-width: 3px; }
+      #factBar .species-sci { display: none; }
+      #factBar .fact-text { white-space: nowrap; }
+      .controls label { font-size: 0.72rem; }
+      .controls select { font-size: 0.72rem; padding: 3px 6px; }
+      .btn { font-size: 0.72rem; padding: 4px 10px; }
+      .stats { font-size: 0.72rem; gap: 6px; }
+      .victory-content { padding: 20px 18px; }
+      .victory-content h2 { font-size: 1.3rem; }
+    }
+
+    @media (max-width: 480px) {
+      #app { padding: 6px 8px; gap: 4px; }
+      header h1 { font-size: 0.9rem; }
+      .back-link { font-size: 0.75rem; }
+      #factBar .fact-text { display: none; }
+      .controls .stats { font-size: 0.68rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <a href="index.html" class="back-link">← Games</a>
+      <h1>🦜 Parrot Puzzle</h1>
+      <div class="controls">
+        <label>
+          Bird
+          <select id="parrotSelect"></select>
+        </label>
+        <label>
+          Grid
+          <select id="gridSize">
+            <option value="2">2×2</option>
+            <option value="3" selected>3×3</option>
+            <option value="4">4×4</option>
+            <option value="5">5×5</option>
+            <option value="6">6×6</option>
+          </select>
+        </label>
+        <button class="btn btn-primary" id="newGameBtn">New Game</button>
+        <div class="stats">
+          <span id="movesDisplay">Moves: 0</span>
+          <span id="timerDisplay">⏱ 00:00</span>
+        </div>
+      </div>
+    </header>
+    <div id="factBar">
+      <span class="fact-icon">📖</span>
+      <span class="species-name"></span>
+      <span class="species-sci"></span>
+      <span class="fact-text"></span>
+      <button class="btn-speaker" id="speakerBtn" aria-label="Read fact aloud">🔊</button>
+    </div>
+    <div id="gameArea">
+      <div id="board">
+        <div id="loading">
+          <div class="spinner"></div>
+          <p id="loadingText">Loading parrot image...</p>
+        </div>
+      </div>
+      <div id="poolContainer">
+        <div id="poolHeader">
+          <span class="pool-label">Pieces</span>
+          <button class="btn-shuffle" id="shuffleBtn">🔀 Shuffle</button>
+        </div>
+        <div id="pool"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="victoryOverlay">
+    <div class="victory-content">
+      <span class="trophy">🎉</span>
+      <h2>You did it!</h2>
+      <p id="victoryMoves"></p>
+      <p id="victoryTime"></p>
+      <div class="fact-section">
+        <div class="fact-text-inner">
+          <div class="fact-label">🐦 Did you know?</div>
+          <span id="victoryFact"></span>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="playAgainBtn">Play Again</button>
+    </div>
+  </div>
+
+  <div class="confetti-container" id="confettiContainer"></div>
+
+  <script>
+    const PARROTS = [
+      {
+        id: 'blue-gold-macaw',
+        name: 'Blue-and-Gold Macaw',
+        scientific: 'Ara ararauna',
+        fact: 'Blue-and-gold macaws come from South America. They can live up to 60 years and love eating nuts and fruits! These social birds fly in flocks and are known for their loud, playful calls.',
+        image: 'https://images.unsplash.com/photo-1768662473247-016f46767bf9?auto=format&fit=crop&w=800&h=800',
+      },
+      {
+        id: 'scarlet-macaw',
+        name: 'Scarlet Macaw',
+        scientific: 'Ara macao',
+        fact: 'Scarlet macaws are vibrant red with yellow and blue wings. They live in Central and South American rainforests and can fly up to 35 miles per hour! They mate for life.',
+        image: 'https://images.unsplash.com/photo-1548696565-6181b406b960?auto=format&fit=crop&w=800&h=800',
+      },
+      {
+        id: 'african-grey',
+        name: 'African Grey Parrot',
+        scientific: 'Psittacus erithacus',
+        fact: 'African grey parrots are one of the most intelligent birds in the world! They can learn hundreds of words and even use them in context. They live in the rainforests of West and Central Africa.',
+        image: 'https://images.unsplash.com/photo-1566249987660-3b9597558cb6?auto=format&fit=crop&w=800&h=800',
+        pal: ['#bdc3c7','#95a5a6','#7f8c8d','#e74c3c','#2c3e50','#ecf0f1'],
+      },
+      {
+        id: 'sun-conure',
+        name: 'Sun Conure',
+        scientific: 'Aratinga solstitialis',
+        fact: 'Sun conures look like a bright sunset with their yellow, orange, and red feathers! These playful little parrots come from South America and love to cuddle and play.',
+        image: 'https://images.unsplash.com/photo-1773508991060-42b0552c9a5f?auto=format&fit=crop&w=800&h=800',
+        pal: ['#f1c40f','#e67e22','#e74c3c','#2ecc71','#3498db','#1abc9c'],
+      },
+      {
+        id: 'cockatiel',
+        name: 'Cockatiel',
+        scientific: 'Nymphicus hollandicus',
+        fact: 'Cockatiels are small parrots from Australia. The males whistle beautiful songs to impress their friends! Their cute crest shows how they are feeling - up means curious!',
+        image: 'https://images.unsplash.com/photo-1759384278309-cef132b5db63?auto=format&fit=crop&w=800&h=800',
+        pal: ['#95a5a6','#bdc3c7','#f1c40f','#e67e22','#2c3e50','#ecf0f1'],
+      },
+      {
+        id: 'hyacinth-macaw',
+        name: 'Hyacinth Macaw',
+        scientific: 'Anodorhynchus hyacinthinus',
+        fact: 'The hyacinth macaw is the largest flying parrot in the world - as long as a baseball bat! They are a beautiful deep blue all over and live in Brazil. Sadly, they are endangered.',
+        image: 'https://images.unsplash.com/photo-1750345583780-b0f79c4ff20e?auto=format&fit=crop&w=800&h=800',
+        pal: ['#1a5276','#2e86c1','#3498db','#f1c40f','#2c3e50','#85c1e9'],
+      },
+      {
+        id: 'eclectus',
+        name: 'Eclectus Parrot',
+        scientific: 'Eclectus roratus',
+        fact: 'Male eclectus parrots are bright green with orange beaks, while females are red and purple — they look like completely different birds! They come from the Solomon Islands, New Guinea, and Australia and are known for being gentle and calm.',
+        image: 'https://images.unsplash.com/photo-1697789344805-bc64b0874465?auto=format&fit=crop&w=800&h=800',
+        pal: ['#2ecc71','#27ae60','#1abc9c','#229954','#f39c12','#145a32'],
+      },
+      {
+        id: 'major-mitchell-cockatoo',
+        name: 'Major Mitchell\'s Cockatoo',
+        scientific: 'Lophochroa leadbeateri',
+        fact: 'Major Mitchell\'s cockatoo has soft pink and white feathers with a bright red and yellow crest! These beautiful birds live in inland Australia and are named after a British explorer who loved their beauty.',
+        image: 'https://images.unsplash.com/photo-1603975511157-5bf1d0542bbc?auto=format&fit=crop&w=800&h=800',
+        pal: ['#fdfefe','#f5b7b1','#f1948a','#e74c3c','#f1c40f','#fd79a8'],
+      },
+      {
+        id: 'blue-fronted-amazon',
+        name: 'Blue-fronted Amazon',
+        scientific: 'Amazona aestiva',
+        fact: 'Blue-fronted Amazons are bright green parrots with a blue forehead and yellow face. They are great talkers and can mimic all kinds of sounds! They live in South American forests and are very playful and curious.',
+        image: 'https://images.unsplash.com/photo-1759828040387-046690a60b05?auto=format&fit=crop&w=800&h=800',
+        pal: ['#2ecc71','#27ae60','#3498db','#f1c40f','#1abc9c','#e67e22'],
+      },
+    ];
+
+    const state = {
+      gridSize: 3,
+      currentParrotId: null,
+      imageUrl: null,
+      boardSize: 0,
+      cellSize: 0,
+      pieceSize: 0,
+      pieces: [],
+      moves: 0,
+      placedCount: 0,
+      solved: false,
+      drag: null,
+      timerStart: null,
+      timerInterval: null,
+      timerElapsed: 0,
+      initialPositions: [],
+    };
+
+    const $ = (sel, ctx) => (ctx || document).querySelector(sel);
+
+    const gridSizeEl = $('#gridSize');
+    const parrotSelect = $('#parrotSelect');
+    const boardEl = $('#board');
+    const poolEl = $('#pool');
+    const movesDisplay = $('#movesDisplay');
+    const timerDisplay = $('#timerDisplay');
+    const newGameBtn = $('#newGameBtn');
+    const victoryOverlay = $('#victoryOverlay');
+    const victoryMoves = $('#victoryMoves');
+    const victoryTime = $('#victoryTime');
+    const victoryFact = $('#victoryFact');
+    const playAgainBtn = $('#playAgainBtn');
+    const confettiContainer = $('#confettiContainer');
+    const shuffleBtn = $('#shuffleBtn');
+    const factName = $('#factBar .species-name');
+    const factSci = $('#factBar .species-sci');
+    const factText = $('#factBar .fact-text');
+    const speakerBtn = $('#speakerBtn');
+    const gameArea = $('#gameArea');
+
+    function getParrot(id) {
+      return PARROTS.find(p => p.id === id) || PARROTS[0];
+    }
+
+    function populateParrotDropdown() {
+      PARROTS.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.name;
+        parrotSelect.appendChild(opt);
+      });
+    }
+    populateParrotDropdown();
+
+    parrotSelect.addEventListener('change', () => {
+      state.currentParrotId = parrotSelect.value;
+      state.imageUrl = null;
+      updateFactBar(getParrot(state.currentParrotId));
+      startGame();
+    });
+
+    // Read parrot from URL param
+    const urlParams = new URLSearchParams(window.location.search);
+    const parrotId = urlParams.get('id');
+    state.currentParrotId = parrotId && PARROTS.some(p => p.id === parrotId) ? parrotId : PARROTS[0].id;
+    parrotSelect.value = state.currentParrotId;
+
+    gridSizeEl.addEventListener('change', () => {
+      state.gridSize = Number(gridSizeEl.value);
+      startGame();
+    });
+
+    newGameBtn.addEventListener('click', () => {
+      const rand = PARROTS[Math.floor(Math.random() * PARROTS.length)];
+      state.currentParrotId = rand.id;
+      state.imageUrl = null;
+      parrotSelect.value = rand.id;
+      updateFactBar(rand);
+      startGame();
+    });
+    playAgainBtn.addEventListener('click', () => {
+      victoryOverlay.classList.remove('show');
+      startGame();
+    });
+
+    shuffleBtn.addEventListener('click', shufflePieces);
+
+    document.addEventListener('mousemove', onDragMove);
+    document.addEventListener('mouseup', onDragEnd);
+    document.addEventListener('touchmove', onTouchMove, { passive: false });
+    document.addEventListener('touchend', onTouchEnd);
+    document.addEventListener('touchcancel', onDragCancel);
+    window.addEventListener('resize', () => { if (!state.solved) startGame(); });
+
+    function updateFactBar(parrot) {
+      factName.textContent = parrot.name;
+      factSci.textContent = parrot.scientific ? `(${parrot.scientific})` : '';
+      factText.textContent = parrot.fact;
+    }
+
+    function startGame() {
+      if (state.drag) {
+        const p = state.drag.piece;
+        if (p && p.parentNode) p.remove();
+        state.drag = null;
+      }
+      stopTimer();
+      if (confettiTimer) clearTimeout(confettiTimer);
+      confettiContainer.innerHTML = '';
+      state.moves = 0;
+      state.placedCount = 0;
+      state.solved = false;
+      state.timerElapsed = 0;
+      state.timerStart = null;
+      state.drag = null;
+      updateMoves();
+      timerDisplay.textContent = '⏱ 00:00';
+
+      const parrot = getParrot(state.currentParrotId);
+      updateFactBar(parrot);
+
+      if (state.imageUrl) {
+        buildGame();
+      } else if (parrot.image) {
+        boardEl.innerHTML = '<div id="loading"><div class="spinner"></div><p id="loadingText"></p></div>';
+        document.getElementById('loadingText').textContent = 'Loading ' + parrot.name + ' image...';
+        loadImage(parrot.image);
+      } else {
+        drawFallbackParrot(parrot);
+      }
+    }
+
+    function loadImage(url) {
+      const img = new Image();
+      let loaded = false;
+      const fallbackTimer = setTimeout(() => {
+        if (!loaded) {
+          const parrot = getParrot(state.currentParrotId);
+          drawFallbackParrot(parrot);
+        }
+      }, 8000);
+      img.onload = () => {
+        if (loaded) return;
+        loaded = true;
+        clearTimeout(fallbackTimer);
+        state.imageUrl = url;
+        buildGame();
+      };
+      img.onerror = () => {
+        if (loaded) return;
+        loaded = true;
+        clearTimeout(fallbackTimer);
+        const parrot = getParrot(state.currentParrotId);
+        drawFallbackParrot(parrot);
+      };
+      img.src = url;
+    }
+
+    function drawFallbackParrot(parrot) {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 600;
+      const ctx = canvas.getContext('2d');
+      const c = parrot.pal || ['#3498db','#f1c40f','#2ecc71','#e74c3c','#2980b9','#e67e22'];
+
+      const bg = ctx.createRadialGradient(300, 300, 50, 300, 300, 350);
+      bg.addColorStop(0, c[5] || '#87CEEB');
+      bg.addColorStop(1, c[4] || '#2c8c5a');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 600, 600);
+
+      ctx.fillStyle = c[0];
+      ctx.beginPath();
+      ctx.ellipse(300, 340, 85, 60, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = c[1];
+      ctx.beginPath();
+      ctx.ellipse(300, 290, 70, 65, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = c[2];
+      ctx.beginPath();
+      ctx.ellipse(380, 310, 45, 30, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = c[3];
+      ctx.beginPath();
+      ctx.ellipse(310, 250, 50, 55, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = c[1];
+      ctx.beginPath();
+      ctx.ellipse(285, 245, 25, 30, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = c[3];
+      ctx.beginPath();
+      ctx.moveTo(300, 225);
+      ctx.lineTo(340, 240);
+      ctx.lineTo(290, 250);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#2c3e50';
+      ctx.beginPath();
+      ctx.moveTo(330, 240);
+      ctx.lineTo(400, 255);
+      ctx.lineTo(340, 260);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = 'white';
+      ctx.beginPath();
+      ctx.arc(335, 242, 14, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#2c3e50';
+      ctx.beginPath();
+      ctx.arc(339, 242, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'white';
+      ctx.beginPath();
+      ctx.arc(341, 239, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = c[0];
+      ctx.beginPath();
+      ctx.ellipse(230, 330, 55, 40, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      const tailColors = [c[0], c[1], c[3], c[2], c[5]];
+      for (let i = 0; i < 5; i++) {
+        ctx.fillStyle = tailColors[i % tailColors.length];
+        ctx.beginPath();
+        const tx = 270 + i * 20 + Math.sin(i * 1.5) * 8;
+        const ty = 390 + i * 18 + Math.cos(i) * 8;
+        ctx.ellipse(tx, ty, 12, 22, 0.3 + i * 0.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillStyle = 'white';
+      ctx.textAlign = 'center';
+      ctx.shadowColor = 'rgba(0,0,0,0.4)';
+      ctx.shadowBlur = 8;
+      ctx.fillText(parrot.name, 300, 540);
+      ctx.shadowBlur = 0;
+
+      state.imageUrl = canvas.toDataURL('image/jpeg', 0.88);
+      buildGame();
+    }
+
+    function buildGame() {
+      calculateSizes();
+      createBoard();
+      createPieces();
+    }
+
+    function calculateSizes() {
+      const isMobile = window.innerWidth < 768;
+      gameArea.classList.toggle('mobile-layout', isMobile);
+
+      const areaRect = gameArea.getBoundingClientRect();
+      const gap = isMobile ? 10 : 14;
+
+      if (isMobile) {
+        const maxBoardW = areaRect.width - 4;
+        state.boardSize = Math.floor(Math.min(maxBoardW, 400));
+      } else {
+        const maxBoardW = (areaRect.width - gap) / 2;
+        const maxBoardH = areaRect.height;
+        state.boardSize = Math.floor(Math.min(maxBoardW, maxBoardH));
+      }
+
+      state.cellSize = state.boardSize / state.gridSize;
+    }
+
+    function createBoard() {
+      boardEl.innerHTML = '';
+      boardEl.style.width = state.boardSize + 'px';
+      boardEl.style.height = state.boardSize + 'px';
+      boardEl.style.gridTemplateColumns = `repeat(${state.gridSize}, 1fr)`;
+
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < state.gridSize * state.gridSize; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell hint';
+        cell.dataset.cellIndex = i;
+        cell.style.backgroundImage = `url(${state.imageUrl})`;
+        cell.style.backgroundSize = `${state.boardSize}px ${state.boardSize}px`;
+        const col = i % state.gridSize;
+        const row = Math.floor(i / state.gridSize);
+        cell.style.backgroundPosition = `-${col * state.cellSize}px -${row * state.cellSize}px`;
+        frag.appendChild(cell);
+      }
+      boardEl.appendChild(frag);
+    }
+
+    function createPieces() {
+      poolEl.innerHTML = '';
+      state.pieces = [];
+      state.initialPositions = [];
+
+      const total = state.gridSize * state.gridSize;
+      const indices = Array.from({ length: total }, (_, i) => i);
+      shuffle(indices);
+
+      const poolPadding = 8;
+      const gap = 6;
+      const poolRect = poolEl.getBoundingClientRect();
+      const pw = poolRect.width - poolPadding * 2;
+      const ph = poolRect.height - poolPadding * 2;
+
+      let pieceSize = 0;
+      let maxCols = 1;
+
+      for (let cols = 2; cols <= total; cols++) {
+        const rows = Math.ceil(total / cols);
+        const sizeW = Math.floor((pw - (cols - 1) * gap) / cols);
+        const sizeH = Math.floor((ph - (rows - 1) * gap) / rows);
+        if (sizeW < 1 || sizeH < 1) continue;
+        const size = Math.min(sizeW, sizeH);
+        if (size > pieceSize) {
+          pieceSize = size;
+          maxCols = cols;
+        }
+      }
+
+      pieceSize = Math.min(pieceSize, state.cellSize);
+      pieceSize = Math.max(pieceSize, 40);
+      state.pieceSize = pieceSize;
+
+      const bgSize = pieceSize * state.gridSize;
+      const frag = document.createDocumentFragment();
+
+      indices.forEach((origIndex, displayOrder) => {
+        const piece = document.createElement('div');
+        piece.className = 'piece';
+        piece.dataset.index = origIndex;
+        piece.style.backgroundImage = `url(${state.imageUrl})`;
+        piece.style.backgroundSize = `${bgSize}px ${bgSize}px`;
+        const col = origIndex % state.gridSize;
+        const row = Math.floor(origIndex / state.gridSize);
+        piece.style.backgroundPosition = `-${col * pieceSize}px -${row * pieceSize}px`;
+        piece.style.width = pieceSize + 'px';
+        piece.style.height = pieceSize + 'px';
+
+        const rowIdx = Math.floor(displayOrder / maxCols);
+        const colIdx = displayOrder % maxCols;
+        const x = poolPadding + colIdx * (pieceSize + gap) + (Math.random() - 0.5) * 2;
+        const y = poolPadding + rowIdx * (pieceSize + gap) + (Math.random() - 0.5) * 2;
+
+        state.initialPositions[origIndex] = { x, y };
+
+        piece.style.position = 'absolute';
+        piece.style.left = x + 'px';
+        piece.style.top = y + 'px';
+
+        piece.addEventListener('mousedown', (e) => startDrag(e, piece));
+        piece.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            e.preventDefault();
+            startDrag(e.touches[0], piece);
+          }
+        }, { passive: false });
+        piece.addEventListener('touchcancel', onDragCancel, { passive: false });
+
+        frag.appendChild(piece);
+        state.pieces.push(piece);
+      });
+
+      poolEl.appendChild(frag);
+    }
+
+    function updatePoolHeight() {
+      const poolRect = poolEl.getBoundingClientRect();
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+    }
+
+    function shufflePieces() {
+      if (state.solved || state.drag) return;
+
+      const unplaced = [...poolEl.children].filter(c => c.classList.contains('piece'));
+      if (unplaced.length < 2) return;
+
+      const poolRect = poolEl.getBoundingClientRect();
+      const poolPadding = 8;
+      const gap = 6;
+      const pieceSize = state.pieceSize;
+      const total = unplaced.length;
+      let maxCols = Math.max(2, Math.floor((poolRect.width - poolPadding * 2) / (pieceSize + gap)));
+      // Ensure the shuffle uses the best column count for remaining pieces
+      const pw = poolRect.width - poolPadding * 2;
+      const ph = poolRect.height - poolPadding * 2;
+      let bestSize = 0;
+      for (let c = 2; c <= total; c++) {
+        const r = Math.ceil(total / c);
+        const sw = Math.floor((pw - (c - 1) * gap) / c);
+        const sh = Math.floor((ph - (r - 1) * gap) / r);
+        if (sw < 1 || sh < 1) continue;
+        const s = Math.min(sw, sh);
+        if (s > bestSize) { bestSize = s; maxCols = c; }
+      }
+
+      const indices = unplaced.map(p => Number(p.dataset.index));
+      shuffle(indices);
+
+      const bgSize = pieceSize * state.gridSize;
+      poolEl.classList.add('shuffling');
+      unplaced.forEach((piece, displayOrder) => {
+        const newIdx = indices[displayOrder];
+        piece.dataset.index = newIdx;
+        const col = newIdx % state.gridSize;
+        const row = Math.floor(newIdx / state.gridSize);
+        piece.style.backgroundSize = `${bgSize}px ${bgSize}px`;
+        piece.style.backgroundPosition = `-${col * pieceSize}px -${row * pieceSize}px`;
+
+        const colPos = displayOrder % maxCols;
+        const rowPos = Math.floor(displayOrder / maxCols);
+        const x = poolPadding + colPos * (pieceSize + gap);
+        const y = poolPadding + rowPos * (pieceSize + gap);
+        state.initialPositions[newIdx] = { x, y };
+        piece.style.left = x + 'px';
+        piece.style.top = y + 'px';
+      });
+      setTimeout(() => poolEl.classList.remove('shuffling'), 300);
+    }
+
+    function startDrag(e, piece) {
+      if (state.solved) return;
+      if (state.drag) return;
+
+      const rect = piece.getBoundingClientRect();
+      state.drag = {
+        piece: piece,
+        offsetX: e.clientX - rect.left,
+        offsetY: e.clientY - rect.top,
+      };
+
+      piece.classList.add('dragging');
+      piece.style.left = rect.left + 'px';
+      piece.style.top = rect.top + 'px';
+      piece.style.width = rect.width + 'px';
+      piece.style.height = rect.height + 'px';
+      document.body.appendChild(piece);
+
+      if (!state.timerStart) {
+        state.timerStart = Date.now();
+        state.timerInterval = setInterval(updateTimer, 1000);
+      }
+    }
+
+    function onDragMove(e) {
+      if (!state.drag) return;
+      const p = state.drag.piece;
+      p.style.left = (e.clientX - state.drag.offsetX) + 'px';
+      p.style.top = (e.clientY - state.drag.offsetY) + 'px';
+    }
+
+    function onTouchMove(e) {
+      if (!state.drag) return;
+      e.preventDefault();
+      const touch = e.touches[0];
+      const p = state.drag.piece;
+      p.style.left = (touch.clientX - state.drag.offsetX) + 'px';
+      p.style.top = (touch.clientY - state.drag.offsetY) + 'px';
+    }
+
+    function onDragEnd(e) {
+      if (!state.drag) return;
+      finishDrag(e.clientX, e.clientY);
+    }
+
+    function onTouchEnd(e) {
+      if (!state.drag) return;
+      const touch = e.changedTouches[0];
+      finishDrag(touch.clientX, touch.clientY);
+    }
+
+    function onDragCancel() {
+      if (!state.drag) return;
+      const drag = state.drag;
+      const piece = drag.piece;
+      piece.classList.remove('dragging');
+      state.drag = null;
+      returnToPool(piece);
+    }
+
+    function finishDrag(clientX, clientY) {
+      const drag = state.drag;
+      const piece = drag.piece;
+      piece.classList.remove('dragging');
+      piece.style.position = 'fixed';
+
+      piece.style.pointerEvents = 'none';
+      piece.style.display = 'none';
+
+      const target = document.elementFromPoint(clientX, clientY);
+      piece.style.display = '';
+      piece.style.pointerEvents = '';
+
+      const cell = target ? target.closest('.cell') : null;
+
+      if (cell) {
+        const cellIndex = Number(cell.dataset.cellIndex);
+        const pieceIndex = Number(piece.dataset.index);
+
+        if (cellIndex === pieceIndex && !cell.classList.contains('filled')) {
+          snapToCell(piece, cell, pieceIndex);
+        } else {
+          returnToPool(piece);
+        }
+      } else {
+        returnToPool(piece);
+      }
+
+      state.moves++;
+      updateMoves();
+      state.drag = null;
+    }
+
+    function snapToCell(piece, cell) {
+      cell.classList.remove('hint');
+      cell.classList.add('filled');
+      piece.remove();
+      state.placedCount++;
+      checkWin();
+    }
+
+    function returnToPool(piece) {
+      const orig = state.initialPositions[Number(piece.dataset.index)];
+      const poolRect = poolEl.getBoundingClientRect();
+
+      piece.classList.add('returning');
+      piece.style.left = (poolRect.left + orig.x) + 'px';
+      piece.style.top = (poolRect.top + orig.y) + 'px';
+
+      const onReturnEnd = () => {
+        piece.classList.remove('returning');
+        poolEl.appendChild(piece);
+        piece.style.position = 'absolute';
+        piece.style.left = orig.x + 'px';
+        piece.style.top = orig.y + 'px';
+        piece.style.width = state.pieceSize + 'px';
+        piece.style.height = state.pieceSize + 'px';
+        piece.style.backgroundImage = `url(${state.imageUrl})`;
+        const bgSize = state.pieceSize * state.gridSize;
+        piece.style.backgroundSize = `${bgSize}px ${bgSize}px`;
+        const col = Number(piece.dataset.index) % state.gridSize;
+        const row = Math.floor(Number(piece.dataset.index) / state.gridSize);
+        piece.style.backgroundPosition = `-${col * state.pieceSize}px -${row * state.pieceSize}px`;
+      };
+
+      piece.addEventListener('transitionend', onReturnEnd, { once: true });
+    }
+
+    function checkWin() {
+      if (state.placedCount === state.gridSize * state.gridSize) {
+        state.solved = true;
+        stopTimer();
+        const species = PARROTS.find(p => p.id === state.currentParrotId);
+        victoryFact.textContent = species ? species.fact : '';
+        if (species) speakFact(species.fact);
+        setTimeout(showVictory, 400);
+      }
+    }
+
+    function showVictory() {
+      victoryMoves.textContent = `Moves: ${state.moves}`;
+      const mins = String(Math.floor(state.timerElapsed / 60)).padStart(2, '0');
+      const secs = String(state.timerElapsed % 60).padStart(2, '0');
+      victoryTime.textContent = `Time: ${mins}:${secs}`;
+      victoryOverlay.classList.add('show');
+      launchConfetti();
+    }
+
+    let confettiTimer = null;
+
+    function launchConfetti() {
+      if (confettiTimer) clearTimeout(confettiTimer);
+      confettiContainer.innerHTML = '';
+      const colors = ['#e74c3c', '#f1c40f', '#2ecc71', '#3498db', '#9b59b6', '#e67e22', '#1abc9c', '#ff6b6b'];
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 80; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti';
+        el.style.left = Math.random() * 100 + '%';
+        el.style.top = '-10px';
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.width = (6 + Math.random() * 8) + 'px';
+        el.style.height = (6 + Math.random() * 8) + 'px';
+        el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        el.style.animationDuration = (2 + Math.random() * 2) + 's';
+        el.style.animationDelay = Math.random() * 1.5 + 's';
+        frag.appendChild(el);
+      }
+      confettiContainer.appendChild(frag);
+      confettiTimer = setTimeout(() => { confettiContainer.innerHTML = ''; }, 5000);
+    }
+
+    function updateMoves() {
+      movesDisplay.textContent = `Moves: ${state.moves}`;
+    }
+
+    function updateTimer() {
+      if (state.timerStart) {
+        const elapsed = Math.floor((Date.now() - state.timerStart) / 1000);
+        state.timerElapsed = elapsed;
+        const mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
+        const secs = String(elapsed % 60).padStart(2, '0');
+        timerDisplay.textContent = `⏱ ${mins}:${secs}`;
+      }
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    // ——— Browser TTS ———
+    let currentSpeech = null;
+
+    function speakFact(text) {
+      stopSpeech();
+      if (!window.speechSynthesis) return;
+      const utt = new SpeechSynthesisUtterance(text);
+      utt.rate = 0.9;
+      utt.pitch = 1.1;
+      utt.volume = 1;
+      utt.lang = 'en-US';
+      const voices = window.speechSynthesis.getVoices();
+      const friendly = voices.find(v => /en/.test(v.lang) && /female|google|samantha/i.test(v.name)) || voices.find(v => /en/.test(v.lang));
+      if (friendly) utt.voice = friendly;
+      utt.onstart = () => { speakerBtn.classList.add('speaking'); };
+      utt.onend = () => { speakerBtn.classList.remove('speaking'); };
+      utt.onerror = () => { speakerBtn.classList.remove('speaking'); };
+      window.speechSynthesis.speak(utt);
+      currentSpeech = utt;
+    }
+
+    function stopSpeech() {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      speakerBtn.classList.remove('speaking');
+      currentSpeech = null;
+    }
+
+    speakerBtn.addEventListener('click', () => {
+      if (speakerBtn.classList.contains('speaking')) {
+        stopSpeech();
+      } else {
+        const species = PARROTS.find(p => p.id === state.currentParrotId);
+        if (species) speakFact(species.fact);
+      }
+    });
+
+    const initialParrot = getParrot(state.currentParrotId);
+    updateFactBar(initialParrot);
+    startGame();
+  </script>
+</body>
+</html>
