@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parrot Puzzles - Pick your bird!</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://images.unsplash.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #fdf6e3 0%, #f5e6d3 50%, #e8f0f5 100%);
+      min-height: 100dvh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #2d9cdb, #27ae60);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 1.1rem;
+      color: #777;
+      font-weight: 500;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(8px);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.15);
+    }
+
+    .card:active {
+      transform: scale(0.97);
+    }
+
+    .card-thumb {
+      width: 100%;
+      aspect-ratio: 1;
+      background-size: cover;
+      background-position: center;
+      background-color: #eee;
+    }
+
+    .card-thumb.fallback {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+    }
+
+    .card-body {
+      padding: 14px 16px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-body h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 2px;
+    }
+
+    .card-body .sci {
+      font-size: 0.78rem;
+      font-style: italic;
+      color: #95a5a6;
+      margin-bottom: 6px;
+    }
+
+    .card-body .fact-snippet {
+      font-size: 0.82rem;
+      color: #666;
+      line-height: 1.4;
+      flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-body .play-btn {
+      margin-top: 12px;
+      padding: 8px 0;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(135deg, #2d9cdb, #27ae60);
+      color: white;
+      transition: transform 0.15s, box-shadow 0.15s;
+      width: 100%;
+    }
+
+    .card-body .play-btn:hover {
+      box-shadow: 0 4px 16px rgba(45,156,219,0.35);
+    }
+
+    .card-body .play-btn:active {
+      transform: scale(0.96);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 32px;
+      color: #aaa;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    @media (max-width: 768px) {
+      body { padding: 12px; }
+      header h1 { font-size: 1.6rem; }
+      header p { font-size: 0.95rem; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+      .card-body { padding: 10px 12px 12px; }
+      .card-body h3 { font-size: 0.9rem; }
+      .card-body .sci { font-size: 0.72rem; }
+      .card-body .fact-snippet { font-size: 0.75rem; -webkit-line-clamp: 2; }
+      .card-body .play-btn { font-size: 0.82rem; padding: 7px 0; margin-top: 8px; }
+    }
+
+    @media (max-width: 400px) {
+      .grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🧩 Kids' Puzzle Corner</h1>
+      <p>Fun puzzles and games for little ones!</p>
+    </header>
+
+    <div class="grid" id="gameGrid"></div>
+
+    <footer>More games coming soon!</footer>
+  </div>
+
+  <script>
+    const GAMES = [
+      {
+        id: 'parrot-puzzle',
+        name: '🦜 Parrot Puzzle',
+        description: 'Drag & drop puzzle pieces to complete a beautiful parrot picture. Pick from 9 colourful parrot species!',
+        emoji: '🦜',
+        url: 'parrot-puzzle.html',
+        color: '#2d9cdb',
+        status: 'ready',
+      },
+      {
+        id: 'memory-match',
+        name: '🧠 Memory Match',
+        description: 'Flip cards and find matching pairs of adorable animals. Test your memory with fun sounds and animations!',
+        emoji: '🧠',
+        url: null,
+        color: '#e67e22',
+        status: 'soon',
+      },
+      {
+        id: 'coloring-book',
+        name: '🎨 Coloring Book',
+        description: 'Paint beautiful pictures with a rainbow of colours. Let your creativity fly with cute animal drawings!',
+        emoji: '🎨',
+        url: null,
+        color: '#9b59b6',
+        status: 'soon',
+      },
+      {
+        id: 'maze-runner',
+        name: '🌀 Maze Runner',
+        description: 'Guide friendly animals through tricky mazes. Tap to find the path from start to finish!',
+        emoji: '🌀',
+        url: null,
+        color: '#27ae60',
+        status: 'soon',
+      },
+      {
+        id: 'word-puzzle',
+        name: '🔤 Word Puzzle',
+        description: 'Drag letters to spell animal names. A fun way to learn spelling with cute picture hints!',
+        emoji: '🔤',
+        url: null,
+        color: '#e74c3c',
+        status: 'soon',
+      },
+    ];
+
+    const grid = document.getElementById('gameGrid');
+
+    GAMES.forEach(g => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-label', 'Play ' + g.name);
+
+      const thumb = document.createElement('div');
+      thumb.className = 'card-thumb fallback';
+      thumb.style.background = 'linear-gradient(135deg, ' + g.color + ', ' + g.color + '88)';
+      thumb.textContent = g.emoji;
+
+      const body = document.createElement('div');
+      body.className = 'card-body';
+
+      const title = document.createElement('h3');
+      title.textContent = g.name;
+
+      const tag = document.createElement('div');
+      tag.className = 'sci';
+      tag.textContent = g.status === 'ready' ? '▶ Ready to play!' : '🚧 Coming soon...';
+
+      const snippet = document.createElement('div');
+      snippet.className = 'fact-snippet';
+      snippet.textContent = g.description;
+
+      const btn = document.createElement('button');
+      btn.className = 'play-btn';
+      btn.textContent = g.status === 'ready' ? '▶ Play' : '🔜 Soon';
+      btn.disabled = g.status !== 'ready';
+      if (btn.disabled) btn.style.opacity = '0.5';
+
+      body.appendChild(title);
+      body.appendChild(tag);
+      body.appendChild(snippet);
+      body.appendChild(btn);
+      card.appendChild(thumb);
+      card.appendChild(body);
+
+      if (g.url) {
+        const navigate = () => {
+          window.location.href = g.url;
+        };
+        card.addEventListener('click', navigate);
+        card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') navigate(); });
+        btn.addEventListener('click', (e) => { e.stopPropagation(); navigate(); });
+      }
+
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+</html>
