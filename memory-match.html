@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Memory Match</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://images.unsplash.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #fdf6e3 0%, #f5e6d3 50%, #e8f0f5 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 4px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #app {
+      width: 100%;
+      height: 100%;
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 10px 14px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid rgba(0,0,0,0.06);
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #e67e22, #e74c3c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      white-space: nowrap;
+    }
+
+    .back-link {
+      font-size: 0.85rem;
+      color: #e67e22;
+      text-decoration: none;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px 12px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+
+    .controls label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #555;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .controls select {
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 2px solid #ddd;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: white;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .controls select:focus {
+      border-color: #e67e22;
+    }
+
+    .btn {
+      padding: 5px 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #e67e22, #e74c3c);
+      color: white;
+      box-shadow: 0 4px 12px rgba(230,126,34,0.3);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 6px 20px rgba(230,126,34,0.4);
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #666;
+      white-space: nowrap;
+    }
+
+    #gameArea {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      padding: 8px 0;
+    }
+
+    #board {
+      display: grid;
+      gap: 6px;
+      justify-content: center;
+      align-content: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .card {
+      perspective: 800px;
+      cursor: pointer;
+      position: relative;
+      border-radius: 10px;
+    }
+
+    .card.matched {
+      cursor: default;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.4s cubic-bezier(0.4, 0.0, 0.2, 1);
+      transform-style: preserve-3d;
+      border-radius: 10px;
+    }
+
+    .card.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card-back {
+      background: linear-gradient(145deg, #ff9a56, #e67e22);
+      border: 3px solid #d35400;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    .card-back::after {
+      content: '?';
+      font-size: 2rem;
+      font-weight: 800;
+      color: rgba(255,255,255,0.5);
+      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .card-front {
+      transform: rotateY(180deg);
+      background: white;
+      border: 3px solid #eee;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .card-front .fallback-emoji {
+      font-size: 2.2rem;
+      line-height: 1;
+    }
+
+    .card.matched .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card.matched .card-front {
+      border-color: #27ae60;
+      box-shadow: 0 0 12px rgba(39,174,96,0.3);
+    }
+
+    .card.matched::after {
+      content: '✓';
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 22px;
+      height: 22px;
+      background: #27ae60;
+      color: white;
+      border-radius: 50%;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .card.wrong .card-inner {
+      animation: shake 0.5s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: rotateY(180deg) translateX(0); }
+      20% { transform: rotateY(180deg) translateX(-6px); }
+      40% { transform: rotateY(180deg) translateX(6px); }
+      60% { transform: rotateY(180deg) translateX(-4px); }
+      80% { transform: rotateY(180deg) translateX(4px); }
+    }
+
+    .card.disabled {
+      pointer-events: none;
+    }
+
+    #victoryOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    #victoryOverlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .victory-content {
+      background: white;
+      border-radius: 24px;
+      padding: 28px 32px;
+      text-align: center;
+      max-width: 380px;
+      width: 90%;
+      transform: scale(0.6) translateY(20px);
+      transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+
+    #victoryOverlay.show .victory-content {
+      transform: scale(1) translateY(0);
+    }
+
+    .victory-content h2 {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+
+    .victory-content .trophy {
+      font-size: 3rem;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .victory-content p {
+      font-size: 0.95rem;
+      color: #666;
+      margin-bottom: 3px;
+    }
+
+    .victory-content .btn {
+      margin-top: 12px;
+      padding: 10px 28px;
+      font-size: 1rem;
+    }
+
+    .confetti-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1999;
+      overflow: hidden;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      animation: confettiFall 3s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        opacity: 1;
+        transform: translateY(-10px) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(100vh) rotate(720deg);
+      }
+    }
+
+    @media (max-width: 768px) {
+      body { padding: 4px; }
+      #app { padding: 10px 12px; border-radius: 14px; gap: 6px; }
+      header { gap: 4px 10px; padding-bottom: 6px; }
+      header h1 { font-size: 1rem; }
+      .controls label { font-size: 0.72rem; }
+      .controls select { font-size: 0.72rem; padding: 3px 6px; }
+      .btn { font-size: 0.72rem; padding: 4px 10px; }
+      .stats { font-size: 0.72rem; gap: 6px; }
+      #board { gap: 4px; }
+      .card-back::after { font-size: 1.5rem; }
+      .card-front .fallback-emoji { font-size: 1.6rem; }
+      .victory-content { padding: 20px 18px; }
+      .victory-content h2 { font-size: 1.3rem; }
+    }
+
+    @media (max-width: 480px) {
+      #app { padding: 6px 8px; gap: 4px; }
+      header h1 { font-size: 0.9rem; }
+      .back-link { font-size: 0.75rem; }
+      .card-back::after { font-size: 1.2rem; }
+      .card-front .fallback-emoji { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <a href="index.html" class="back-link">← Games</a>
+      <h1>🧠 Memory Match</h1>
+      <div class="controls">
+        <label>
+          Theme
+          <select id="categorySelect"></select>
+        </label>
+        <label>
+          Grid
+          <select id="gridSize"></select>
+        </label>
+        <button class="btn btn-primary" id="newGameBtn">New Game</button>
+        <div class="stats">
+          <span id="movesDisplay">Moves: 0</span>
+          <span id="matchesDisplay">✓ 0/0</span>
+          <span id="timerDisplay">⏱ 00:00</span>
+        </div>
+      </div>
+    </header>
+    <div id="gameArea">
+      <div id="board"></div>
+    </div>
+  </div>
+
+  <div id="victoryOverlay">
+    <div class="victory-content">
+      <span class="trophy">🎉</span>
+      <h2>Awesome memory!</h2>
+      <p id="victoryMoves"></p>
+      <p id="victoryTime"></p>
+      <button class="btn btn-primary" id="playAgainBtn">Play Again</button>
+    </div>
+  </div>
+
+  <div class="confetti-container" id="confettiContainer"></div>
+
+  <script>
+    const CATEGORIES = {
+      animals: {
+        name: 'Animals',
+        emoji: '🐾',
+        items: [
+          { id: 'dog', name: 'Dog', emoji: '🐕', image: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=400&h=400', pal: ['#8B5E3C','#D4A574','#6B4226','#3E2723','#A1887F','#5D4037'] },
+          { id: 'cat', name: 'Cat', emoji: '🐱', image: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=400&h=400', pal: ['#FF9800','#FFB74D','#E65100','#BF360C','#FFCC80','#F57C00'] },
+          { id: 'elephant', name: 'Elephant', emoji: '🐘', image: 'https://images.unsplash.com/photo-1557050543-4d5f4e07ef6e?auto=format&fit=crop&w=400&h=400', pal: ['#90A4AE','#607D8B','#455A64','#78909C','#B0BEC5','#546E7A'] },
+          { id: 'lion', name: 'Lion', emoji: '🦁', image: 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=400&h=400', pal: ['#D4A574','#8B5E3C','#6B4226','#3E2723','#A1887F','#5D4037'] },
+          { id: 'panda', name: 'Panda', emoji: '🐼', image: 'https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?auto=format&fit=crop&w=400&h=400', pal: ['#212121','#424242','#616161','#FAFAFA','#E0E0E0','#9E9E9E'] },
+          { id: 'rabbit', name: 'Rabbit', emoji: '🐰', image: 'https://images.unsplash.com/photo-1535241749838-299277b6305f?auto=format&fit=crop&w=400&h=400', pal: ['#F5F5F5','#EEEEEE','#E0E0E0','#BDBDBD','#FFCDD2','#EF9A9A'] },
+          { id: 'penguin', name: 'Penguin', emoji: '🐧', image: 'https://images.unsplash.com/photo-1561557944-6e7860d1a7eb?auto=format&fit=crop&w=400&h=400', pal: ['#212121','#37474F','#455A64','#FAFAFA','#FF9800','#FFB74D'] },
+          { id: 'fox', name: 'Fox', emoji: '🦊', image: 'https://images.unsplash.com/photo-1516934024742-b461fba47600?auto=format&fit=crop&w=400&h=400', pal: ['#FF6F00','#FF8F00','#FFA000','#FFB300','#FFFFFF','#E65100'] },
+          { id: 'bear', name: 'Bear', emoji: '🐻', image: 'https://images.unsplash.com/photo-1536924940846-227afb31e968?auto=format&fit=crop&w=400&h=400', pal: ['#5D4037','#6D4C41','#795548','#8D6E63','#A1887F','#4E342E'] },
+          { id: 'monkey', name: 'Monkey', emoji: '🐵', image: 'https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?auto=format&fit=crop&w=400&h=400', pal: ['#8D6E63','#6D4C41','#A1887F','#5D4037','#D7CCC8','#BCAAA4'] },
+          { id: 'koala', name: 'Koala', emoji: '🐨', image: 'https://images.unsplash.com/photo-1572784258390-7ef53c1b5e8e?auto=format&fit=crop&w=400&h=400', pal: ['#90A4AE','#B0BEC5','#78909C','#607D8B','#CFD8DC','#546E7A'] },
+          { id: 'tiger', name: 'Tiger', emoji: '🐯', image: 'https://images.unsplash.com/photo-1561731216-c3a4d99437d5?auto=format&fit=crop&w=400&h=400', pal: ['#FF8F00','#FF6F00','#E65100','#212121','#FFFFFF','#FFB300'] },
+          { id: 'owl', name: 'Owl', emoji: '🦉', image: 'https://images.unsplash.com/photo-1559925394-0d2c28150e89?auto=format&fit=crop&w=400&h=400', pal: ['#4E342E','#5D4037','#795548','#8D6E63','#FFCC80','#D7CCC8'] },
+          { id: 'deer', name: 'Deer', emoji: '🦌', image: 'https://images.unsplash.com/photo-1484406566174-9da00f5a7755?auto=format&fit=crop&w=400&h=400', pal: ['#A1887F','#8D6E63','#6D4C41','#5D4037','#D7CCC8','#BCAAA4'] },
+          { id: 'dolphin', name: 'Dolphin', emoji: '🐬', image: 'https://images.unsplash.com/photo-1570488344356-2a9c0e6b9cd1?auto=format&fit=crop&w=400&h=400', pal: ['#42A5F5','#1E88E5','#1565C0','#90CAF9','#BBDEFB','#0D47A1'] },
+          { id: 'giraffe', name: 'Giraffe', emoji: '🦒', image: 'https://images.unsplash.com/photo-1548516449-9f0b1f4e8b8e?auto=format&fit=crop&w=400&h=400', pal: ['#FFB300','#FF8F00','#FF6F00','#8D6E63','#A1887F','#E65100'] },
+          { id: 'zebra', name: 'Zebra', emoji: '🦓', image: 'https://images.unsplash.com/photo-1547721064-da6cfb341d50?auto=format&fit=crop&w=400&h=400', pal: ['#212121','#424242','#616161','#FAFAFA','#E0E0E0','#9E9E9E'] },
+          { id: 'hippo', name: 'Hippo', emoji: '🦛', image: 'https://images.unsplash.com/photo-1595257841889-ecd2670e0b97?auto=format&fit=crop&w=400&h=400', pal: ['#78909C','#90A4AE','#607D8B','#B0BEC5','#455A64','#546E7A'] },
+          { id: 'parrot', name: 'Parrot', emoji: '🦜', image: 'https://images.unsplash.com/photo-1552728089-57bdde30beb3?auto=format&fit=crop&w=400&h=400', pal: ['#E53935','#FB8C00','#43A047','#1E88E5','#FDD835','#8E24AA'] },
+          { id: 'turtle', name: 'Turtle', emoji: '🐢', image: 'https://images.unsplash.com/photo-1570458436416-b8fcccfe883f?auto=format&fit=crop&w=400&h=400', pal: ['#43A047','#388E3C','#2E7D32','#1B5E20','#A5D6A7','#81C784'] },
+          { id: 'flamingo', name: 'Flamingo', emoji: '🦩', image: 'https://images.unsplash.com/photo-1568572933382-74d440642117?auto=format&fit=crop&w=400&h=400', pal: ['#F48FB1','#EC407A','#D81B60','#F06292','#FF80AB','#C2185B'] },
+          { id: 'sloth', name: 'Sloth', emoji: '🦥', image: 'https://images.unsplash.com/photo-1605636212197-2b8a38c1a6c0?auto=format&fit=crop&w=400&h=400', pal: ['#8D6E63','#6D4C41','#A1887F','#5D4037','#D7CCC8','#BCAAA4'] },
+          { id: 'whale', name: 'Whale', emoji: '🐋', image: 'https://images.unsplash.com/photo-1568430462989-44163eb1752f?auto=format&fit=crop&w=400&h=400', pal: ['#1565C0','#1976D2','#1E88E5','#42A5F5','#90CAF9','#0D47A1'] },
+          { id: 'butterfly', name: 'Butterfly', emoji: '🦋', image: 'https://images.unsplash.com/photo-1553529609-5ba0d2b658f8?auto=format&fit=crop&w=400&h=400', pal: ['#7B1FA2','#9C27B0','#AB47BC','#CE93D8','#E1BEE7','#4A148C'] },
+          { id: 'hedgehog', name: 'Hedgehog', emoji: '🦔', image: 'https://images.unsplash.com/photo-1583511655259-1565b6b3c3b9?auto=format&fit=crop&w=400&h=400', pal: ['#6D4C41','#5D4037','#8D6E63','#A1887F','#D7CCC8','#4E342E'] },
+        ]
+      },
+      vegetables: {
+        name: 'Vegetables',
+        emoji: '🥗',
+        items: [
+          { id: 'carrot', name: 'Carrot', emoji: '🥕', image: 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=400&h=400', pal: ['#FF6F00','#E65100','#FF8F00','#BF360C','#FFB300','#FFA000'] },
+          { id: 'broccoli', name: 'Broccoli', emoji: '🥦', image: 'https://images.unsplash.com/photo-1584270359949-7cd1f1a8a8e8?auto=format&fit=crop&w=400&h=400', pal: ['#2E7D32','#388E3C','#43A047','#1B5E20','#A5D6A7','#81C784'] },
+          { id: 'tomato', name: 'Tomato', emoji: '🍅', image: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=400&h=400', pal: ['#E53935','#D32F2F','#C62828','#EF5350','#FFCDD2','#B71C1C'] },
+          { id: 'corn', name: 'Corn', emoji: '🌽', image: 'https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=400&h=400', pal: ['#FDD835','#FBC02D','#F9A825','#FFF59D','#FFF9C4','#F57F17'] },
+          { id: 'bell-pepper', name: 'Bell Pepper', emoji: '🫑', image: 'https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?auto=format&fit=crop&w=400&h=400', pal: ['#E53935','#43A047','#FDD835','#FF8F00','#EF5350','#81C784'] },
+          { id: 'lettuce', name: 'Lettuce', emoji: '🥬', image: 'https://images.unsplash.com/photo-1556801712-76c8eb07bbc9?auto=format&fit=crop&w=400&h=400', pal: ['#43A047','#66BB6A','#81C784','#2E7D32','#A5D6A7','#C8E6C9'] },
+          { id: 'eggplant', name: 'Eggplant', emoji: '🍆', image: 'https://images.unsplash.com/photo-1518977676601-b53f82b50a96?auto=format&fit=crop&w=400&h=400', pal: ['#4A148C','#6A1B9A','#7B1FA2','#9C27B0','#CE93D8','#3F51B5'] },
+          { id: 'pumpkin', name: 'Pumpkin', emoji: '🎃', image: 'https://images.unsplash.com/photo-1515891669809-216ac3f2e1f4?auto=format&fit=crop&w=400&h=400', pal: ['#E65100','#FF6F00','#FF8F00','#FFB300','#BF360C','#FFA000'] },
+          { id: 'cucumber', name: 'Cucumber', emoji: '🥒', image: 'https://images.unsplash.com/photo-1595443721149-8670e4b2b0cd?auto=format&fit=crop&w=400&h=400', pal: ['#388E3C','#43A047','#2E7D32','#66BB6A','#81C784','#1B5E20'] },
+          { id: 'mushroom', name: 'Mushroom', emoji: '🍄', image: 'https://images.unsplash.com/photo-1544776193-351d9654c6dc?auto=format&fit=crop&w=400&h=400', pal: ['#D7CCC8','#BCAAA4','#A1887F','#8D6E63','#EF5350','#FFCDD2'] },
+          { id: 'onion', name: 'Onion', emoji: '🧅', image: 'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=400&h=400', pal: ['#FFCC80','#FFB74D','#FFA726','#FF8A65','#D7CCC8','#BCAAA4'] },
+          { id: 'potato', name: 'Potato', emoji: '🥔', image: 'https://images.unsplash.com/photo-1518977956812-cd3dbadaf7dc?auto=format&fit=crop&w=400&h=400', pal: ['#A1887F','#8D6E63','#BCAAA4','#D7CCC8','#6D4C41','#5D4037'] },
+          { id: 'avocado', name: 'Avocado', emoji: '🥑', image: 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=400&h=400', pal: ['#33691E','#558B2F','#689F38','#7CB342','#8BC34A','#1B5E20'] },
+          { id: 'peas', name: 'Peas', emoji: '🫛', image: 'https://images.unsplash.com/photo-1584453321657-f7924bfa2e77?auto=format&fit=crop&w=400&h=400', pal: ['#43A047','#66BB6A','#81C784','#2E7D32','#A5D6A7','#C8E6C9'] },
+          { id: 'chili', name: 'Chili', emoji: '🌶️', image: 'https://images.unsplash.com/photo-1584302179602-e4c3d3fd629d?auto=format&fit=crop&w=400&h=400', pal: ['#C62828','#D32F2F','#E53935','#EF5350','#B71C1C','#FFCDD2'] },
+          { id: 'cabbage', name: 'Cabbage', emoji: '🥬', image: 'https://images.unsplash.com/photo-1573754992790-3f0347e32ffb?auto=format&fit=crop&w=400&h=400', pal: ['#81C784','#A5D6A7','#C8E6C9','#66BB6A','#43A047','#E8F5E9'] },
+          { id: 'beetroot', name: 'Beetroot', emoji: '🫒', image: 'https://images.unsplash.com/photo-1592415497088-2b96c33a1530?auto=format&fit=crop&w=400&h=400', pal: ['#8E24AA','#7B1FA2','#6A1B9A','#AB47BC','#CE93D8','#4A148C'] },
+          { id: 'garlic', name: 'Garlic', emoji: '🧄', image: 'https://images.unsplash.com/photo-1612096638172-0a5a0f7b4c2e?auto=format&fit=crop&w=400&h=400', pal: ['#F5F5F5','#EEEEEE','#E0E0E0','#BDBDBD','#9E9E9E','#FAFAFA'] },
+          { id: 'ginger', name: 'Ginger', emoji: '🫚', image: 'https://images.unsplash.com/photo-1615485500834-bc10199bc727?auto=format&fit=crop&w=400&h=400', pal: ['#BCAAA4','#A1887F','#8D6E63','#D7CCC8','#6D4C41','#5D4037'] },
+          { id: 'radish', name: 'Radish', emoji: '🫛', image: 'https://images.unsplash.com/photo-1592415497088-2b96c33a1530?auto=format&fit=crop&w=400&h=400', pal: ['#E53935','#EF5350','#F44336','#D32F2F','#C62828','#B71C1C'] },
+        ]
+      },
+      sports: {
+        name: 'Sports',
+        emoji: '⚽',
+        items: [
+          { id: 'soccer', name: 'Soccer', emoji: '⚽', image: 'https://images.unsplash.com/photo-1551958219-acbc608c6377?auto=format&fit=crop&w=400&h=400', pal: ['#212121','#424242','#616161','#FAFAFA','#E0E0E0','#9E9E9E'] },
+          { id: 'basketball', name: 'Basketball', emoji: '🏀', image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=400&h=400', pal: ['#E65100','#FF6F00','#FF8F00','#FFB300','#BF360C','#FFA000'] },
+          { id: 'tennis', name: 'Tennis', emoji: '🎾', image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1b0?auto=format&fit=crop&w=400&h=400', pal: ['#C8E6C9','#A5D6A7','#81C784','#66BB6A','#FDD835','#FBC02D'] },
+          { id: 'swimming', name: 'Swimming', emoji: '🏊', image: 'https://images.unsplash.com/photo-1519318559d1b2d0a15d8a2e8?auto=format&fit=crop&w=400&h=400', pal: ['#1E88E5','#42A5F5','#1565C0','#90CAF9','#BBDEFB','#0D47A1'] },
+          { id: 'cycling', name: 'Cycling', emoji: '🚴', image: 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=400&h=400', pal: ['#E53935','#D32F2F','#C62828','#EF5350','#B71C1C','#FFCDD2'] },
+          { id: 'baseball', name: 'Baseball', emoji: '⚾', image: 'https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=400&h=400', pal: ['#F5F5F5','#EEEEEE','#E0E0E0','#BDBDBD','#D32F2F','#C62828'] },
+          { id: 'running', name: 'Running', emoji: '🏃', image: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=400&h=400', pal: ['#42A5F5','#1E88E5','#1565C0','#90CAF9','#0D47A1','#BBDEFB'] },
+          { id: 'surfing', name: 'Surfing', emoji: '🏄', image: 'https://images.unsplash.com/photo-1502680394469-288f1ac6a37f?auto=format&fit=crop&w=400&h=400', pal: ['#00ACC1','#26C6DA','#00BCD4','#80DEEA','#4DD0E1','#00838F'] },
+          { id: 'skiing', name: 'Skiing', emoji: '⛷️', image: 'https://images.unsplash.com/photo-1551698618-1dfe5d03d256?auto=format&fit=crop&w=400&h=400', pal: ['#BBDEFB','#90CAF9','#64B5F6','#42A5F5','#1E88E5','#1565C0'] },
+          { id: 'gymnastics', name: 'Gymnastics', emoji: '🤸', image: 'https://images.unsplash.com/photo-1566241440096-ec10b2f80e4d?auto=format&fit=crop&w=400&h=400', pal: ['#E91E63','#F06292','#EC407A','#D81B60','#C2185B','#F48FB1'] },
+          { id: 'volleyball', name: 'Volleyball', emoji: '🏐', image: 'https://images.unsplash.com/photo-1554631221-f9603e6809e3?auto=format&fit=crop&w=400&h=400', pal: ['#FFB300','#FF8F00','#FF6F00','#FDD835','#FFF59D','#E65100'] },
+          { id: 'hockey', name: 'Hockey', emoji: '🏒', image: 'https://images.unsplash.com/photo-1560272564-c83b4b0adc4a?auto=format&fit=crop&w=400&h=400', pal: ['#1565C0','#1976D2','#1E88E5','#42A5F5','#E53935','#D32F2F'] },
+          { id: 'archery', name: 'Archery', emoji: '🏹', image: 'https://images.unsplash.com/photo-1591877178301-5c4b5f5e2b8c?auto=format&fit=crop&w=400&h=400', pal: ['#6D4C41','#5D4037','#8D6E63','#A1887F','#D7CCC8','#4E342E'] },
+          { id: 'boxing', name: 'Boxing', emoji: '🥊', image: 'https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?auto=format&fit=crop&w=400&h=400', pal: ['#D32F2F','#C62828','#B71C1C','#E53935','#EF5350','#FFCDD2'] },
+          { id: 'fencing', name: 'Fencing', emoji: '🤺', image: 'https://images.unsplash.com/photo-1574966740210-0c4b0a7b7b1b?auto=format&fit=crop&w=400&h=400', pal: ['#FAFAFA','#F5F5F5','#EEEEEE','#E0E0E0','#9E9E9E','#BDBDBD'] },
+          { id: 'skateboarding', name: 'Skateboarding', emoji: '🛹', image: 'https://images.unsplash.com/photo-1547448526-5e9d57fa28f7?auto=format&fit=crop&w=400&h=400', pal: ['#FF6F00','#E65100','#BF360C','#FF8F00','#FFB300','#FFA000'] },
+        ]
+      }
+    };
+
+    const GRID_OPTIONS = [
+      { rows: 2, cols: 2, label: '2×2', pairs: 2 },
+      { rows: 2, cols: 3, label: '2×3', pairs: 3 },
+      { rows: 2, cols: 4, label: '2×4', pairs: 4 },
+      { rows: 2, cols: 5, label: '2×5', pairs: 5 },
+      { rows: 3, cols: 4, label: '3×4', pairs: 6 },
+      { rows: 4, cols: 4, label: '4×4', pairs: 8 },
+      { rows: 4, cols: 5, label: '4×5', pairs: 10 },
+      { rows: 4, cols: 6, label: '4×6', pairs: 12 },
+      { rows: 5, cols: 6, label: '5×6', pairs: 15 },
+      { rows: 6, cols: 6, label: '6×6', pairs: 18 },
+      { rows: 6, cols: 8, label: '6×8', pairs: 24 },
+      { rows: 8, cols: 8, label: '8×8', pairs: 32 },
+      { rows: 10, cols: 10, label: '10×10', pairs: 50 },
+    ];
+
+    const state = {
+      category: 'animals',
+      grid: null,
+      cards: [],
+      flipped: [],
+      matchedPairs: 0,
+      totalPairs: 0,
+      moves: 0,
+      timerStart: null,
+      timerInterval: null,
+      timerElapsed: 0,
+      busy: false,
+      gameActive: false,
+      loadedImages: {},
+    };
+
+    const $ = (sel, ctx) => (ctx || document).querySelector(sel);
+    const categorySelect = $('#categorySelect');
+    const gridSizeEl = $('#gridSize');
+    const boardEl = $('#board');
+    const movesDisplay = $('#movesDisplay');
+    const matchesDisplay = $('#matchesDisplay');
+    const timerDisplay = $('#timerDisplay');
+    const newGameBtn = $('#newGameBtn');
+    const victoryOverlay = $('#victoryOverlay');
+    const victoryMoves = $('#victoryMoves');
+    const victoryTime = $('#victoryTime');
+    const playAgainBtn = $('#playAgainBtn');
+    const confettiContainer = $('#confettiContainer');
+    let confettiTimer = null;
+
+    function populateSelectors() {
+      for (const [key, cat] of Object.entries(CATEGORIES)) {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = cat.emoji + ' ' + cat.name;
+        categorySelect.appendChild(opt);
+      }
+
+      GRID_OPTIONS.forEach(g => {
+        const opt = document.createElement('option');
+        opt.value = g.rows + 'x' + g.cols;
+        opt.textContent = g.label + ' (' + g.pairs + ' pairs)';
+        gridSizeEl.appendChild(opt);
+      });
+    }
+
+    function getGridConfig(val) {
+      const [r, c] = val.split('x').map(Number);
+      return GRID_OPTIONS.find(g => g.rows === r && g.cols === c);
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function startGame() {
+      stopTimer();
+      if (confettiTimer) clearTimeout(confettiTimer);
+      confettiContainer.innerHTML = '';
+      victoryOverlay.classList.remove('show');
+
+      state.moves = 0;
+      state.matchedPairs = 0;
+      state.timerElapsed = 0;
+      state.timerStart = null;
+      state.flipped = [];
+      state.busy = false;
+      state.gameActive = true;
+
+      const catKey = categorySelect.value;
+      state.category = catKey;
+      const category = CATEGORIES[catKey];
+      const grid = getGridConfig(gridSizeEl.value);
+      state.grid = grid;
+      state.totalPairs = grid.pairs;
+
+      const items = [...category.items];
+      shuffle(items);
+      const selected = items.slice(0, grid.pairs);
+
+      const cardPairs = [];
+      selected.forEach((item, i) => {
+        cardPairs.push({ id: item.id, pairId: i, item: item, key: item.id + '-a' });
+        cardPairs.push({ id: item.id, pairId: i, item: item, key: item.id + '-b' });
+      });
+      shuffle(cardPairs);
+
+      state.cards = cardPairs;
+      updateStats();
+      timerDisplay.textContent = '⏱ 00:00';
+      movesDisplay.textContent = 'Moves: 0';
+
+      preloadImages(selected, () => {
+        buildBoard();
+      });
+    }
+
+    function preloadImages(items, callback) {
+      let loaded = 0;
+      const total = items.length;
+      if (total === 0) { callback(); return; }
+
+      items.forEach(item => {
+        if (state.loadedImages[item.id]) {
+          loaded++;
+          if (loaded >= total) callback();
+          return;
+        }
+
+        const img = new Image();
+        const timeout = setTimeout(() => {
+          state.loadedImages[item.id] = null;
+          loaded++;
+          if (loaded >= total) callback();
+        }, 6000);
+
+        img.onload = () => {
+          clearTimeout(timeout);
+          state.loadedImages[item.id] = img;
+          loaded++;
+          if (loaded >= total) callback();
+        };
+
+        img.onerror = () => {
+          clearTimeout(timeout);
+          state.loadedImages[item.id] = null;
+          loaded++;
+          if (loaded >= total) callback();
+        };
+
+        img.src = item.image;
+      });
+    }
+
+    function buildBoard() {
+      boardEl.innerHTML = '';
+      const grid = state.grid;
+      const total = grid.rows * grid.cols;
+
+      boardEl.style.gridTemplateColumns = 'repeat(' + grid.cols + ', 1fr)';
+      boardEl.style.gridTemplateRows = 'repeat(' + grid.rows + ', 1fr)';
+
+      const frag = document.createDocumentFragment();
+
+      state.cards.forEach((card, i) => {
+        const el = document.createElement('div');
+        el.className = 'card disabled';
+        el.dataset.index = i;
+        el.dataset.pairId = card.pairId;
+        el.dataset.matched = 'false';
+
+        const inner = document.createElement('div');
+        inner.className = 'card-inner';
+
+        const back = document.createElement('div');
+        back.className = 'card-face card-back';
+
+        const front = document.createElement('div');
+        front.className = 'card-face card-front';
+
+        const img = state.loadedImages[card.item.id];
+        if (img) {
+          front.style.backgroundImage = 'url(' + card.item.image + ')';
+        } else {
+          front.style.background = 'linear-gradient(135deg, ' + card.item.pal.join(',') + ')';
+          const emojiSpan = document.createElement('span');
+          emojiSpan.className = 'fallback-emoji';
+          emojiSpan.textContent = card.item.emoji;
+          front.appendChild(emojiSpan);
+        }
+
+        inner.appendChild(back);
+        inner.appendChild(front);
+        el.appendChild(inner);
+
+        el.addEventListener('click', () => onCardClick(el, card));
+        el.addEventListener('touchend', (e) => {
+          e.preventDefault();
+          onCardClick(el, card);
+        });
+
+        frag.appendChild(el);
+      });
+
+      boardEl.appendChild(frag);
+
+      requestAnimationFrame(() => {
+        const cards = boardEl.querySelectorAll('.card');
+        cards.forEach(c => c.classList.remove('disabled'));
+        if (!state.timerStart) {
+          state.timerStart = Date.now();
+          state.timerInterval = setInterval(updateTimer, 1000);
+        }
+        updateTimer();
+      });
+    }
+
+    function onCardClick(el, card) {
+      if (state.busy) return;
+      if (!state.gameActive) return;
+      if (el.dataset.matched === 'true') return;
+      if (el.classList.contains('flipped')) return;
+      if (state.flipped.length >= 2) return;
+
+      el.classList.add('flipped');
+      state.flipped.push({ el, card });
+
+      if (state.flipped.length === 2) {
+        state.moves++;
+        updateStats();
+        checkMatch();
+      }
+    }
+
+    function checkMatch() {
+      state.busy = true;
+      const first = state.flipped[0];
+      const second = state.flipped[1];
+
+      if (first.card.pairId === second.card.pairId) {
+        setTimeout(() => {
+          first.el.dataset.matched = 'true';
+          second.el.dataset.matched = 'true';
+          first.el.classList.add('matched');
+          second.el.classList.add('matched');
+          state.matchedPairs++;
+          updateStats();
+          state.flipped = [];
+          state.busy = false;
+
+          if (state.matchedPairs === state.totalPairs) {
+            state.gameActive = false;
+            stopTimer();
+            setTimeout(showVictory, 500);
+          }
+        }, 400);
+      } else {
+        first.el.classList.add('wrong');
+        second.el.classList.add('wrong');
+        setTimeout(() => {
+          first.el.classList.remove('flipped', 'wrong');
+          second.el.classList.remove('flipped', 'wrong');
+          state.flipped = [];
+          state.busy = false;
+        }, 800);
+      }
+    }
+
+    function updateStats() {
+      movesDisplay.textContent = 'Moves: ' + state.moves;
+      matchesDisplay.textContent = '✓ ' + state.matchedPairs + '/' + state.totalPairs;
+    }
+
+    function updateTimer() {
+      if (state.timerStart) {
+        const elapsed = Math.floor((Date.now() - state.timerStart) / 1000);
+        state.timerElapsed = elapsed;
+        const mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
+        const secs = String(elapsed % 60).padStart(2, '0');
+        timerDisplay.textContent = '⏱ ' + mins + ':' + secs;
+      }
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function showVictory() {
+      victoryMoves.textContent = 'Moves: ' + state.moves;
+      const mins = String(Math.floor(state.timerElapsed / 60)).padStart(2, '0');
+      const secs = String(state.timerElapsed % 60).padStart(2, '0');
+      victoryTime.textContent = 'Time: ' + mins + ':' + secs;
+      victoryOverlay.classList.add('show');
+      launchConfetti();
+    }
+
+    function launchConfetti() {
+      if (confettiTimer) clearTimeout(confettiTimer);
+      confettiContainer.innerHTML = '';
+      const colors = ['#e74c3c', '#f1c40f', '#2ecc71', '#3498db', '#9b59b6', '#e67e22', '#1abc9c', '#ff6b6b'];
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 80; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti';
+        el.style.left = Math.random() * 100 + '%';
+        el.style.top = '-10px';
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.width = (6 + Math.random() * 8) + 'px';
+        el.style.height = (6 + Math.random() * 8) + 'px';
+        el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        el.style.animationDuration = (2 + Math.random() * 2) + 's';
+        el.style.animationDelay = Math.random() * 1.5 + 's';
+        frag.appendChild(el);
+      }
+      confettiContainer.appendChild(frag);
+      confettiTimer = setTimeout(() => { confettiContainer.innerHTML = ''; }, 5000);
+    }
+
+    categorySelect.addEventListener('change', startGame);
+    gridSizeEl.addEventListener('change', startGame);
+    newGameBtn.addEventListener('click', startGame);
+    playAgainBtn.addEventListener('click', startGame);
+    window.addEventListener('resize', () => { if (state.gameActive) buildBoard(); });
+
+    populateSelectors();
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const catId = urlParams.get('cat');
+    if (catId && CATEGORIES[catId]) {
+      categorySelect.value = catId;
+    }
+
+    startGame();
+  </script>
+</body>
+</html>
