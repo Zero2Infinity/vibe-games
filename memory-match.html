@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Memory Match</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://images.unsplash.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -214,12 +214,9 @@
       transform: rotateY(180deg);
       background: white;
       border: 3px solid #eee;
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
     }
 
-    .card-front .fallback-emoji {
+    .card-front .card-emoji {
       font-size: 2.2rem;
       line-height: 1;
     }
@@ -363,7 +360,7 @@
       .stats { font-size: 0.72rem; gap: 6px; }
       #board { gap: 4px; }
       .card-back::after { font-size: 1.5rem; }
-      .card-front .fallback-emoji { font-size: 1.6rem; }
+      .card-front .card-emoji { font-size: 1.6rem; }
       .victory-content { padding: 20px 18px; }
       .victory-content h2 { font-size: 1.3rem; }
     }
@@ -373,7 +370,7 @@
       header h1 { font-size: 0.9rem; }
       .back-link { font-size: 0.75rem; }
       .card-back::after { font-size: 1.2rem; }
-      .card-front .fallback-emoji { font-size: 1.3rem; }
+      .card-front .card-emoji { font-size: 1.3rem; }
     }
   </style>
 </head>
@@ -422,79 +419,79 @@
         name: 'Animals',
         emoji: '🐾',
         items: [
-          { id: 'dog', name: 'Dog', emoji: '🐕', image: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=400&h=400', pal: ['#8B5E3C','#D4A574','#6B4226','#3E2723','#A1887F','#5D4037'] },
-          { id: 'cat', name: 'Cat', emoji: '🐱', image: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=400&h=400', pal: ['#FF9800','#FFB74D','#E65100','#BF360C','#FFCC80','#F57C00'] },
-          { id: 'elephant', name: 'Elephant', emoji: '🐘', image: 'https://images.unsplash.com/photo-1557050543-4d5f4e07ef6e?auto=format&fit=crop&w=400&h=400', pal: ['#90A4AE','#607D8B','#455A64','#78909C','#B0BEC5','#546E7A'] },
-          { id: 'lion', name: 'Lion', emoji: '🦁', image: 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=400&h=400', pal: ['#D4A574','#8B5E3C','#6B4226','#3E2723','#A1887F','#5D4037'] },
-          { id: 'panda', name: 'Panda', emoji: '🐼', image: 'https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?auto=format&fit=crop&w=400&h=400', pal: ['#212121','#424242','#616161','#FAFAFA','#E0E0E0','#9E9E9E'] },
-          { id: 'rabbit', name: 'Rabbit', emoji: '🐰', image: 'https://images.unsplash.com/photo-1535241749838-299277b6305f?auto=format&fit=crop&w=400&h=400', pal: ['#F5F5F5','#EEEEEE','#E0E0E0','#BDBDBD','#FFCDD2','#EF9A9A'] },
-          { id: 'penguin', name: 'Penguin', emoji: '🐧', image: 'https://images.unsplash.com/photo-1561557944-6e7860d1a7eb?auto=format&fit=crop&w=400&h=400', pal: ['#212121','#37474F','#455A64','#FAFAFA','#FF9800','#FFB74D'] },
-          { id: 'fox', name: 'Fox', emoji: '🦊', image: 'https://images.unsplash.com/photo-1516934024742-b461fba47600?auto=format&fit=crop&w=400&h=400', pal: ['#FF6F00','#FF8F00','#FFA000','#FFB300','#FFFFFF','#E65100'] },
-          { id: 'bear', name: 'Bear', emoji: '🐻', image: 'https://images.unsplash.com/photo-1536924940846-227afb31e968?auto=format&fit=crop&w=400&h=400', pal: ['#5D4037','#6D4C41','#795548','#8D6E63','#A1887F','#4E342E'] },
-          { id: 'monkey', name: 'Monkey', emoji: '🐵', image: 'https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?auto=format&fit=crop&w=400&h=400', pal: ['#8D6E63','#6D4C41','#A1887F','#5D4037','#D7CCC8','#BCAAA4'] },
-          { id: 'koala', name: 'Koala', emoji: '🐨', image: 'https://images.unsplash.com/photo-1572784258390-7ef53c1b5e8e?auto=format&fit=crop&w=400&h=400', pal: ['#90A4AE','#B0BEC5','#78909C','#607D8B','#CFD8DC','#546E7A'] },
-          { id: 'tiger', name: 'Tiger', emoji: '🐯', image: 'https://images.unsplash.com/photo-1561731216-c3a4d99437d5?auto=format&fit=crop&w=400&h=400', pal: ['#FF8F00','#FF6F00','#E65100','#212121','#FFFFFF','#FFB300'] },
-          { id: 'owl', name: 'Owl', emoji: '🦉', image: 'https://images.unsplash.com/photo-1559925394-0d2c28150e89?auto=format&fit=crop&w=400&h=400', pal: ['#4E342E','#5D4037','#795548','#8D6E63','#FFCC80','#D7CCC8'] },
-          { id: 'deer', name: 'Deer', emoji: '🦌', image: 'https://images.unsplash.com/photo-1484406566174-9da00f5a7755?auto=format&fit=crop&w=400&h=400', pal: ['#A1887F','#8D6E63','#6D4C41','#5D4037','#D7CCC8','#BCAAA4'] },
-          { id: 'dolphin', name: 'Dolphin', emoji: '🐬', image: 'https://images.unsplash.com/photo-1570488344356-2a9c0e6b9cd1?auto=format&fit=crop&w=400&h=400', pal: ['#42A5F5','#1E88E5','#1565C0','#90CAF9','#BBDEFB','#0D47A1'] },
-          { id: 'giraffe', name: 'Giraffe', emoji: '🦒', image: 'https://images.unsplash.com/photo-1548516449-9f0b1f4e8b8e?auto=format&fit=crop&w=400&h=400', pal: ['#FFB300','#FF8F00','#FF6F00','#8D6E63','#A1887F','#E65100'] },
-          { id: 'zebra', name: 'Zebra', emoji: '🦓', image: 'https://images.unsplash.com/photo-1547721064-da6cfb341d50?auto=format&fit=crop&w=400&h=400', pal: ['#212121','#424242','#616161','#FAFAFA','#E0E0E0','#9E9E9E'] },
-          { id: 'hippo', name: 'Hippo', emoji: '🦛', image: 'https://images.unsplash.com/photo-1595257841889-ecd2670e0b97?auto=format&fit=crop&w=400&h=400', pal: ['#78909C','#90A4AE','#607D8B','#B0BEC5','#455A64','#546E7A'] },
-          { id: 'parrot', name: 'Parrot', emoji: '🦜', image: 'https://images.unsplash.com/photo-1552728089-57bdde30beb3?auto=format&fit=crop&w=400&h=400', pal: ['#E53935','#FB8C00','#43A047','#1E88E5','#FDD835','#8E24AA'] },
-          { id: 'turtle', name: 'Turtle', emoji: '🐢', image: 'https://images.unsplash.com/photo-1570458436416-b8fcccfe883f?auto=format&fit=crop&w=400&h=400', pal: ['#43A047','#388E3C','#2E7D32','#1B5E20','#A5D6A7','#81C784'] },
-          { id: 'flamingo', name: 'Flamingo', emoji: '🦩', image: 'https://images.unsplash.com/photo-1568572933382-74d440642117?auto=format&fit=crop&w=400&h=400', pal: ['#F48FB1','#EC407A','#D81B60','#F06292','#FF80AB','#C2185B'] },
-          { id: 'sloth', name: 'Sloth', emoji: '🦥', image: 'https://images.unsplash.com/photo-1605636212197-2b8a38c1a6c0?auto=format&fit=crop&w=400&h=400', pal: ['#8D6E63','#6D4C41','#A1887F','#5D4037','#D7CCC8','#BCAAA4'] },
-          { id: 'whale', name: 'Whale', emoji: '🐋', image: 'https://images.unsplash.com/photo-1568430462989-44163eb1752f?auto=format&fit=crop&w=400&h=400', pal: ['#1565C0','#1976D2','#1E88E5','#42A5F5','#90CAF9','#0D47A1'] },
-          { id: 'butterfly', name: 'Butterfly', emoji: '🦋', image: 'https://images.unsplash.com/photo-1553529609-5ba0d2b658f8?auto=format&fit=crop&w=400&h=400', pal: ['#7B1FA2','#9C27B0','#AB47BC','#CE93D8','#E1BEE7','#4A148C'] },
-          { id: 'hedgehog', name: 'Hedgehog', emoji: '🦔', image: 'https://images.unsplash.com/photo-1583511655259-1565b6b3c3b9?auto=format&fit=crop&w=400&h=400', pal: ['#6D4C41','#5D4037','#8D6E63','#A1887F','#D7CCC8','#4E342E'] },
+          { id: 'dog', name: 'Dog', emoji: '🐕', pal: ['#8B5E3C','#D4A574','#6B4226','#3E2723','#A1887F','#5D4037'] },
+          { id: 'cat', name: 'Cat', emoji: '🐱', pal: ['#FF9800','#FFB74D','#E65100','#BF360C','#FFCC80','#F57C00'] },
+          { id: 'elephant', name: 'Elephant', emoji: '🐘', pal: ['#90A4AE','#607D8B','#455A64','#78909C','#B0BEC5','#546E7A'] },
+          { id: 'lion', name: 'Lion', emoji: '🦁', pal: ['#D4A574','#8B5E3C','#6B4226','#3E2723','#A1887F','#5D4037'] },
+          { id: 'panda', name: 'Panda', emoji: '🐼', pal: ['#212121','#424242','#616161','#FAFAFA','#E0E0E0','#9E9E9E'] },
+          { id: 'rabbit', name: 'Rabbit', emoji: '🐰', pal: ['#F5F5F5','#EEEEEE','#E0E0E0','#BDBDBD','#FFCDD2','#EF9A9A'] },
+          { id: 'penguin', name: 'Penguin', emoji: '🐧', pal: ['#212121','#37474F','#455A64','#FAFAFA','#FF9800','#FFB74D'] },
+          { id: 'fox', name: 'Fox', emoji: '🦊', pal: ['#FF6F00','#FF8F00','#FFA000','#FFB300','#FFFFFF','#E65100'] },
+          { id: 'bear', name: 'Bear', emoji: '🐻', pal: ['#5D4037','#6D4C41','#795548','#8D6E63','#A1887F','#4E342E'] },
+          { id: 'monkey', name: 'Monkey', emoji: '🐵', pal: ['#8D6E63','#6D4C41','#A1887F','#5D4037','#D7CCC8','#BCAAA4'] },
+          { id: 'koala', name: 'Koala', emoji: '🐨', pal: ['#90A4AE','#B0BEC5','#78909C','#607D8B','#CFD8DC','#546E7A'] },
+          { id: 'tiger', name: 'Tiger', emoji: '🐯', pal: ['#FF8F00','#FF6F00','#E65100','#212121','#FFFFFF','#FFB300'] },
+          { id: 'owl', name: 'Owl', emoji: '🦉', pal: ['#4E342E','#5D4037','#795548','#8D6E63','#FFCC80','#D7CCC8'] },
+          { id: 'deer', name: 'Deer', emoji: '🦌', pal: ['#A1887F','#8D6E63','#6D4C41','#5D4037','#D7CCC8','#BCAAA4'] },
+          { id: 'dolphin', name: 'Dolphin', emoji: '🐬', pal: ['#42A5F5','#1E88E5','#1565C0','#90CAF9','#BBDEFB','#0D47A1'] },
+          { id: 'giraffe', name: 'Giraffe', emoji: '🦒', pal: ['#FFB300','#FF8F00','#FF6F00','#8D6E63','#A1887F','#E65100'] },
+          { id: 'zebra', name: 'Zebra', emoji: '🦓', pal: ['#212121','#424242','#616161','#FAFAFA','#E0E0E0','#9E9E9E'] },
+          { id: 'hippo', name: 'Hippo', emoji: '🦛', pal: ['#78909C','#90A4AE','#607D8B','#B0BEC5','#455A64','#546E7A'] },
+          { id: 'parrot', name: 'Parrot', emoji: '🦜', pal: ['#E53935','#FB8C00','#43A047','#1E88E5','#FDD835','#8E24AA'] },
+          { id: 'turtle', name: 'Turtle', emoji: '🐢', pal: ['#43A047','#388E3C','#2E7D32','#1B5E20','#A5D6A7','#81C784'] },
+          { id: 'flamingo', name: 'Flamingo', emoji: '🦩', pal: ['#F48FB1','#EC407A','#D81B60','#F06292','#FF80AB','#C2185B'] },
+          { id: 'sloth', name: 'Sloth', emoji: '🦥', pal: ['#8D6E63','#6D4C41','#A1887F','#5D4037','#D7CCC8','#BCAAA4'] },
+          { id: 'whale', name: 'Whale', emoji: '🐋', pal: ['#1565C0','#1976D2','#1E88E5','#42A5F5','#90CAF9','#0D47A1'] },
+          { id: 'butterfly', name: 'Butterfly', emoji: '🦋', pal: ['#7B1FA2','#9C27B0','#AB47BC','#CE93D8','#E1BEE7','#4A148C'] },
+          { id: 'hedgehog', name: 'Hedgehog', emoji: '🦔', pal: ['#6D4C41','#5D4037','#8D6E63','#A1887F','#D7CCC8','#4E342E'] },
         ]
       },
       vegetables: {
         name: 'Vegetables',
         emoji: '🥗',
         items: [
-          { id: 'carrot', name: 'Carrot', emoji: '🥕', image: 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=400&h=400', pal: ['#FF6F00','#E65100','#FF8F00','#BF360C','#FFB300','#FFA000'] },
-          { id: 'broccoli', name: 'Broccoli', emoji: '🥦', image: 'https://images.unsplash.com/photo-1584270359949-7cd1f1a8a8e8?auto=format&fit=crop&w=400&h=400', pal: ['#2E7D32','#388E3C','#43A047','#1B5E20','#A5D6A7','#81C784'] },
-          { id: 'tomato', name: 'Tomato', emoji: '🍅', image: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=400&h=400', pal: ['#E53935','#D32F2F','#C62828','#EF5350','#FFCDD2','#B71C1C'] },
-          { id: 'corn', name: 'Corn', emoji: '🌽', image: 'https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=400&h=400', pal: ['#FDD835','#FBC02D','#F9A825','#FFF59D','#FFF9C4','#F57F17'] },
-          { id: 'bell-pepper', name: 'Bell Pepper', emoji: '🫑', image: 'https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?auto=format&fit=crop&w=400&h=400', pal: ['#E53935','#43A047','#FDD835','#FF8F00','#EF5350','#81C784'] },
-          { id: 'lettuce', name: 'Lettuce', emoji: '🥬', image: 'https://images.unsplash.com/photo-1556801712-76c8eb07bbc9?auto=format&fit=crop&w=400&h=400', pal: ['#43A047','#66BB6A','#81C784','#2E7D32','#A5D6A7','#C8E6C9'] },
-          { id: 'eggplant', name: 'Eggplant', emoji: '🍆', image: 'https://images.unsplash.com/photo-1518977676601-b53f82b50a96?auto=format&fit=crop&w=400&h=400', pal: ['#4A148C','#6A1B9A','#7B1FA2','#9C27B0','#CE93D8','#3F51B5'] },
-          { id: 'pumpkin', name: 'Pumpkin', emoji: '🎃', image: 'https://images.unsplash.com/photo-1515891669809-216ac3f2e1f4?auto=format&fit=crop&w=400&h=400', pal: ['#E65100','#FF6F00','#FF8F00','#FFB300','#BF360C','#FFA000'] },
-          { id: 'cucumber', name: 'Cucumber', emoji: '🥒', image: 'https://images.unsplash.com/photo-1595443721149-8670e4b2b0cd?auto=format&fit=crop&w=400&h=400', pal: ['#388E3C','#43A047','#2E7D32','#66BB6A','#81C784','#1B5E20'] },
-          { id: 'mushroom', name: 'Mushroom', emoji: '🍄', image: 'https://images.unsplash.com/photo-1544776193-351d9654c6dc?auto=format&fit=crop&w=400&h=400', pal: ['#D7CCC8','#BCAAA4','#A1887F','#8D6E63','#EF5350','#FFCDD2'] },
-          { id: 'onion', name: 'Onion', emoji: '🧅', image: 'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=400&h=400', pal: ['#FFCC80','#FFB74D','#FFA726','#FF8A65','#D7CCC8','#BCAAA4'] },
-          { id: 'potato', name: 'Potato', emoji: '🥔', image: 'https://images.unsplash.com/photo-1518977956812-cd3dbadaf7dc?auto=format&fit=crop&w=400&h=400', pal: ['#A1887F','#8D6E63','#BCAAA4','#D7CCC8','#6D4C41','#5D4037'] },
-          { id: 'avocado', name: 'Avocado', emoji: '🥑', image: 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=400&h=400', pal: ['#33691E','#558B2F','#689F38','#7CB342','#8BC34A','#1B5E20'] },
-          { id: 'peas', name: 'Peas', emoji: '🫛', image: 'https://images.unsplash.com/photo-1584453321657-f7924bfa2e77?auto=format&fit=crop&w=400&h=400', pal: ['#43A047','#66BB6A','#81C784','#2E7D32','#A5D6A7','#C8E6C9'] },
-          { id: 'chili', name: 'Chili', emoji: '🌶️', image: 'https://images.unsplash.com/photo-1584302179602-e4c3d3fd629d?auto=format&fit=crop&w=400&h=400', pal: ['#C62828','#D32F2F','#E53935','#EF5350','#B71C1C','#FFCDD2'] },
-          { id: 'cabbage', name: 'Cabbage', emoji: '🥬', image: 'https://images.unsplash.com/photo-1573754992790-3f0347e32ffb?auto=format&fit=crop&w=400&h=400', pal: ['#81C784','#A5D6A7','#C8E6C9','#66BB6A','#43A047','#E8F5E9'] },
-          { id: 'beetroot', name: 'Beetroot', emoji: '🫒', image: 'https://images.unsplash.com/photo-1592415497088-2b96c33a1530?auto=format&fit=crop&w=400&h=400', pal: ['#8E24AA','#7B1FA2','#6A1B9A','#AB47BC','#CE93D8','#4A148C'] },
-          { id: 'garlic', name: 'Garlic', emoji: '🧄', image: 'https://images.unsplash.com/photo-1612096638172-0a5a0f7b4c2e?auto=format&fit=crop&w=400&h=400', pal: ['#F5F5F5','#EEEEEE','#E0E0E0','#BDBDBD','#9E9E9E','#FAFAFA'] },
-          { id: 'ginger', name: 'Ginger', emoji: '🫚', image: 'https://images.unsplash.com/photo-1615485500834-bc10199bc727?auto=format&fit=crop&w=400&h=400', pal: ['#BCAAA4','#A1887F','#8D6E63','#D7CCC8','#6D4C41','#5D4037'] },
-          { id: 'radish', name: 'Radish', emoji: '🫛', image: 'https://images.unsplash.com/photo-1592415497088-2b96c33a1530?auto=format&fit=crop&w=400&h=400', pal: ['#E53935','#EF5350','#F44336','#D32F2F','#C62828','#B71C1C'] },
+          { id: 'carrot', name: 'Carrot', emoji: '🥕', pal: ['#FF6F00','#E65100','#FF8F00','#BF360C','#FFB300','#FFA000'] },
+          { id: 'broccoli', name: 'Broccoli', emoji: '🥦', pal: ['#2E7D32','#388E3C','#43A047','#1B5E20','#A5D6A7','#81C784'] },
+          { id: 'tomato', name: 'Tomato', emoji: '🍅', pal: ['#E53935','#D32F2F','#C62828','#EF5350','#FFCDD2','#B71C1C'] },
+          { id: 'corn', name: 'Corn', emoji: '🌽', pal: ['#FDD835','#FBC02D','#F9A825','#FFF59D','#FFF9C4','#F57F17'] },
+          { id: 'bell-pepper', name: 'Bell Pepper', emoji: '🫑', pal: ['#E53935','#43A047','#FDD835','#FF8F00','#EF5350','#81C784'] },
+          { id: 'lettuce', name: 'Lettuce', emoji: '🥬', pal: ['#43A047','#66BB6A','#81C784','#2E7D32','#A5D6A7','#C8E6C9'] },
+          { id: 'eggplant', name: 'Eggplant', emoji: '🍆', pal: ['#4A148C','#6A1B9A','#7B1FA2','#9C27B0','#CE93D8','#3F51B5'] },
+          { id: 'pumpkin', name: 'Pumpkin', emoji: '🎃', pal: ['#E65100','#FF6F00','#FF8F00','#FFB300','#BF360C','#FFA000'] },
+          { id: 'cucumber', name: 'Cucumber', emoji: '🥒', pal: ['#388E3C','#43A047','#2E7D32','#66BB6A','#81C784','#1B5E20'] },
+          { id: 'mushroom', name: 'Mushroom', emoji: '🍄', pal: ['#D7CCC8','#BCAAA4','#A1887F','#8D6E63','#EF5350','#FFCDD2'] },
+          { id: 'onion', name: 'Onion', emoji: '🧅', pal: ['#FFCC80','#FFB74D','#FFA726','#FF8A65','#D7CCC8','#BCAAA4'] },
+          { id: 'potato', name: 'Potato', emoji: '🥔', pal: ['#A1887F','#8D6E63','#BCAAA4','#D7CCC8','#6D4C41','#5D4037'] },
+          { id: 'avocado', name: 'Avocado', emoji: '🥑', pal: ['#33691E','#558B2F','#689F38','#7CB342','#8BC34A','#1B5E20'] },
+          { id: 'peas', name: 'Peas', emoji: '🫛', pal: ['#43A047','#66BB6A','#81C784','#2E7D32','#A5D6A7','#C8E6C9'] },
+          { id: 'chili', name: 'Chili', emoji: '🌶️', pal: ['#C62828','#D32F2F','#E53935','#EF5350','#B71C1C','#FFCDD2'] },
+          { id: 'cabbage', name: 'Cabbage', emoji: '🥬', pal: ['#81C784','#A5D6A7','#C8E6C9','#66BB6A','#43A047','#E8F5E9'] },
+          { id: 'beetroot', name: 'Beetroot', emoji: '🫒', pal: ['#8E24AA','#7B1FA2','#6A1B9A','#AB47BC','#CE93D8','#4A148C'] },
+          { id: 'garlic', name: 'Garlic', emoji: '🧄', pal: ['#F5F5F5','#EEEEEE','#E0E0E0','#BDBDBD','#9E9E9E','#FAFAFA'] },
+          { id: 'ginger', name: 'Ginger', emoji: '🫚', pal: ['#BCAAA4','#A1887F','#8D6E63','#D7CCC8','#6D4C41','#5D4037'] },
+          { id: 'radish', name: 'Radish', emoji: '🫛', pal: ['#E53935','#EF5350','#F44336','#D32F2F','#C62828','#B71C1C'] },
         ]
       },
       sports: {
         name: 'Sports',
         emoji: '⚽',
         items: [
-          { id: 'soccer', name: 'Soccer', emoji: '⚽', image: 'https://images.unsplash.com/photo-1551958219-acbc608c6377?auto=format&fit=crop&w=400&h=400', pal: ['#212121','#424242','#616161','#FAFAFA','#E0E0E0','#9E9E9E'] },
-          { id: 'basketball', name: 'Basketball', emoji: '🏀', image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=400&h=400', pal: ['#E65100','#FF6F00','#FF8F00','#FFB300','#BF360C','#FFA000'] },
-          { id: 'tennis', name: 'Tennis', emoji: '🎾', image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1b0?auto=format&fit=crop&w=400&h=400', pal: ['#C8E6C9','#A5D6A7','#81C784','#66BB6A','#FDD835','#FBC02D'] },
-          { id: 'swimming', name: 'Swimming', emoji: '🏊', image: 'https://images.unsplash.com/photo-1519318559d1b2d0a15d8a2e8?auto=format&fit=crop&w=400&h=400', pal: ['#1E88E5','#42A5F5','#1565C0','#90CAF9','#BBDEFB','#0D47A1'] },
-          { id: 'cycling', name: 'Cycling', emoji: '🚴', image: 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=400&h=400', pal: ['#E53935','#D32F2F','#C62828','#EF5350','#B71C1C','#FFCDD2'] },
-          { id: 'baseball', name: 'Baseball', emoji: '⚾', image: 'https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=400&h=400', pal: ['#F5F5F5','#EEEEEE','#E0E0E0','#BDBDBD','#D32F2F','#C62828'] },
-          { id: 'running', name: 'Running', emoji: '🏃', image: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=400&h=400', pal: ['#42A5F5','#1E88E5','#1565C0','#90CAF9','#0D47A1','#BBDEFB'] },
-          { id: 'surfing', name: 'Surfing', emoji: '🏄', image: 'https://images.unsplash.com/photo-1502680394469-288f1ac6a37f?auto=format&fit=crop&w=400&h=400', pal: ['#00ACC1','#26C6DA','#00BCD4','#80DEEA','#4DD0E1','#00838F'] },
-          { id: 'skiing', name: 'Skiing', emoji: '⛷️', image: 'https://images.unsplash.com/photo-1551698618-1dfe5d03d256?auto=format&fit=crop&w=400&h=400', pal: ['#BBDEFB','#90CAF9','#64B5F6','#42A5F5','#1E88E5','#1565C0'] },
-          { id: 'gymnastics', name: 'Gymnastics', emoji: '🤸', image: 'https://images.unsplash.com/photo-1566241440096-ec10b2f80e4d?auto=format&fit=crop&w=400&h=400', pal: ['#E91E63','#F06292','#EC407A','#D81B60','#C2185B','#F48FB1'] },
-          { id: 'volleyball', name: 'Volleyball', emoji: '🏐', image: 'https://images.unsplash.com/photo-1554631221-f9603e6809e3?auto=format&fit=crop&w=400&h=400', pal: ['#FFB300','#FF8F00','#FF6F00','#FDD835','#FFF59D','#E65100'] },
-          { id: 'hockey', name: 'Hockey', emoji: '🏒', image: 'https://images.unsplash.com/photo-1560272564-c83b4b0adc4a?auto=format&fit=crop&w=400&h=400', pal: ['#1565C0','#1976D2','#1E88E5','#42A5F5','#E53935','#D32F2F'] },
-          { id: 'archery', name: 'Archery', emoji: '🏹', image: 'https://images.unsplash.com/photo-1591877178301-5c4b5f5e2b8c?auto=format&fit=crop&w=400&h=400', pal: ['#6D4C41','#5D4037','#8D6E63','#A1887F','#D7CCC8','#4E342E'] },
-          { id: 'boxing', name: 'Boxing', emoji: '🥊', image: 'https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?auto=format&fit=crop&w=400&h=400', pal: ['#D32F2F','#C62828','#B71C1C','#E53935','#EF5350','#FFCDD2'] },
-          { id: 'fencing', name: 'Fencing', emoji: '🤺', image: 'https://images.unsplash.com/photo-1574966740210-0c4b0a7b7b1b?auto=format&fit=crop&w=400&h=400', pal: ['#FAFAFA','#F5F5F5','#EEEEEE','#E0E0E0','#9E9E9E','#BDBDBD'] },
-          { id: 'skateboarding', name: 'Skateboarding', emoji: '🛹', image: 'https://images.unsplash.com/photo-1547448526-5e9d57fa28f7?auto=format&fit=crop&w=400&h=400', pal: ['#FF6F00','#E65100','#BF360C','#FF8F00','#FFB300','#FFA000'] },
+          { id: 'soccer', name: 'Soccer', emoji: '⚽', pal: ['#212121','#424242','#616161','#FAFAFA','#E0E0E0','#9E9E9E'] },
+          { id: 'basketball', name: 'Basketball', emoji: '🏀', pal: ['#E65100','#FF6F00','#FF8F00','#FFB300','#BF360C','#FFA000'] },
+          { id: 'tennis', name: 'Tennis', emoji: '🎾', pal: ['#C8E6C9','#A5D6A7','#81C784','#66BB6A','#FDD835','#FBC02D'] },
+          { id: 'swimming', name: 'Swimming', emoji: '🏊', pal: ['#1E88E5','#42A5F5','#1565C0','#90CAF9','#BBDEFB','#0D47A1'] },
+          { id: 'cycling', name: 'Cycling', emoji: '🚴', pal: ['#E53935','#D32F2F','#C62828','#EF5350','#B71C1C','#FFCDD2'] },
+          { id: 'baseball', name: 'Baseball', emoji: '⚾', pal: ['#F5F5F5','#EEEEEE','#E0E0E0','#BDBDBD','#D32F2F','#C62828'] },
+          { id: 'running', name: 'Running', emoji: '🏃', pal: ['#42A5F5','#1E88E5','#1565C0','#90CAF9','#0D47A1','#BBDEFB'] },
+          { id: 'surfing', name: 'Surfing', emoji: '🏄', pal: ['#00ACC1','#26C6DA','#00BCD4','#80DEEA','#4DD0E1','#00838F'] },
+          { id: 'skiing', name: 'Skiing', emoji: '⛷️', pal: ['#BBDEFB','#90CAF9','#64B5F6','#42A5F5','#1E88E5','#1565C0'] },
+          { id: 'gymnastics', name: 'Gymnastics', emoji: '🤸', pal: ['#E91E63','#F06292','#EC407A','#D81B60','#C2185B','#F48FB1'] },
+          { id: 'volleyball', name: 'Volleyball', emoji: '🏐', pal: ['#FFB300','#FF8F00','#FF6F00','#FDD835','#FFF59D','#E65100'] },
+          { id: 'hockey', name: 'Hockey', emoji: '🏒', pal: ['#1565C0','#1976D2','#1E88E5','#42A5F5','#E53935','#D32F2F'] },
+          { id: 'archery', name: 'Archery', emoji: '🏹', pal: ['#6D4C41','#5D4037','#8D6E63','#A1887F','#D7CCC8','#4E342E'] },
+          { id: 'boxing', name: 'Boxing', emoji: '🥊', pal: ['#D32F2F','#C62828','#B71C1C','#E53935','#EF5350','#FFCDD2'] },
+          { id: 'fencing', name: 'Fencing', emoji: '🤺', pal: ['#FAFAFA','#F5F5F5','#EEEEEE','#E0E0E0','#9E9E9E','#BDBDBD'] },
+          { id: 'skateboarding', name: 'Skateboarding', emoji: '🛹', pal: ['#FF6F00','#E65100','#BF360C','#FF8F00','#FFB300','#FFA000'] },
         ]
       }
     };
@@ -528,7 +525,6 @@
       timerElapsed: 0,
       busy: false,
       gameActive: false,
-      loadedImages: {},
     };
 
     const $ = (sel, ctx) => (ctx || document).querySelector(sel);
@@ -612,46 +608,7 @@
       timerDisplay.textContent = '⏱ 00:00';
       movesDisplay.textContent = 'Moves: 0';
 
-      preloadImages(selected, () => {
-        buildBoard();
-      });
-    }
-
-    function preloadImages(items, callback) {
-      let loaded = 0;
-      const total = items.length;
-      if (total === 0) { callback(); return; }
-
-      items.forEach(item => {
-        if (state.loadedImages[item.id]) {
-          loaded++;
-          if (loaded >= total) callback();
-          return;
-        }
-
-        const img = new Image();
-        const timeout = setTimeout(() => {
-          state.loadedImages[item.id] = null;
-          loaded++;
-          if (loaded >= total) callback();
-        }, 6000);
-
-        img.onload = () => {
-          clearTimeout(timeout);
-          state.loadedImages[item.id] = img;
-          loaded++;
-          if (loaded >= total) callback();
-        };
-
-        img.onerror = () => {
-          clearTimeout(timeout);
-          state.loadedImages[item.id] = null;
-          loaded++;
-          if (loaded >= total) callback();
-        };
-
-        img.src = item.image;
-      });
+      buildBoard();
     }
 
     function buildBoard() {
@@ -679,17 +636,11 @@
 
         const front = document.createElement('div');
         front.className = 'card-face card-front';
-
-        const img = state.loadedImages[card.item.id];
-        if (img) {
-          front.style.backgroundImage = 'url(' + card.item.image + ')';
-        } else {
-          front.style.background = 'linear-gradient(135deg, ' + card.item.pal.join(',') + ')';
-          const emojiSpan = document.createElement('span');
-          emojiSpan.className = 'fallback-emoji';
-          emojiSpan.textContent = card.item.emoji;
-          front.appendChild(emojiSpan);
-        }
+        front.style.background = 'linear-gradient(135deg, ' + card.item.pal.slice(0, 3).join(',') + ')';
+        const emojiSpan = document.createElement('span');
+        emojiSpan.className = 'card-emoji';
+        emojiSpan.textContent = card.item.emoji;
+        front.appendChild(emojiSpan);
 
         inner.appendChild(back);
         inner.appendChild(front);
