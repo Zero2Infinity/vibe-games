@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Memory Match</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://images.unsplash.com https://source.unsplash.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -68,10 +68,6 @@
       text-decoration: none;
       font-weight: 600;
       white-space: nowrap;
-    }
-
-    .back-link:hover {
-      text-decoration: underline;
     }
 
     .controls {
@@ -141,6 +137,15 @@
       white-space: nowrap;
     }
 
+    @keyframes statPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(1.05); }
+    }
+
+    .stats.running span {
+      animation: statPulse 2s ease-in-out infinite;
+    }
+
     #gameArea {
       flex: 1;
       display: flex;
@@ -159,11 +164,19 @@
       height: 100%;
     }
 
+    @keyframes cardEntrance {
+      0% { opacity: 0; transform: scale(0.5) rotateY(90deg); }
+      60% { transform: scale(1.08) rotateY(0deg); }
+      100% { opacity: 1; transform: scale(1) rotateY(0deg); }
+    }
+
     .card {
       perspective: 800px;
       cursor: pointer;
       position: relative;
       border-radius: 10px;
+      opacity: 0;
+      animation: cardEntrance 0.5s cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
     }
 
     .card.matched {
@@ -196,10 +209,18 @@
       overflow: hidden;
     }
 
+    @keyframes backShimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
     .card-back {
-      background: linear-gradient(145deg, #ff9a56, #e67e22);
+      background: linear-gradient(135deg, #ff9a56, #e67e22, #d35400, #e67e22, #ff9a56);
+      background-size: 400% 400%;
       border: 3px solid #d35400;
       box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      animation: backShimmer 3s ease infinite;
     }
 
     .card-back::after {
@@ -214,20 +235,32 @@
       transform: rotateY(180deg);
       background: white;
       border: 3px solid #eee;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
     }
 
-    .card-front .card-emoji {
-      font-size: 2.2rem;
-      line-height: 1;
+    .card-front .shape-fallback {
+      width: 55%;
+      height: 55%;
+      background: rgba(255,255,255,0.4);
+    }
+
+    @keyframes matchPulse {
+      0% { transform: rotateY(180deg) scale(1); }
+      30% { transform: rotateY(180deg) scale(1.15); }
+      60% { transform: rotateY(180deg) scale(0.95); }
+      100% { transform: rotateY(180deg) scale(1); }
     }
 
     .card.matched .card-inner {
       transform: rotateY(180deg);
+      animation: matchPulse 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
     }
 
     .card.matched .card-front {
       border-color: #27ae60;
-      box-shadow: 0 0 12px rgba(39,174,96,0.3);
+      box-shadow: 0 0 16px rgba(39,174,96,0.4);
     }
 
     .card.matched::after {
@@ -247,6 +280,12 @@
       justify-content: center;
       z-index: 5;
       box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0); }
+      100% { transform: scale(1); }
     }
 
     .card.wrong .card-inner {
@@ -255,14 +294,46 @@
 
     @keyframes shake {
       0%, 100% { transform: rotateY(180deg) translateX(0); }
-      20% { transform: rotateY(180deg) translateX(-6px); }
-      40% { transform: rotateY(180deg) translateX(6px); }
-      60% { transform: rotateY(180deg) translateX(-4px); }
-      80% { transform: rotateY(180deg) translateX(4px); }
+      20% { transform: rotateY(180deg) translateX(-8px); }
+      40% { transform: rotateY(180deg) translateX(8px); }
+      60% { transform: rotateY(180deg) translateX(-5px); }
+      80% { transform: rotateY(180deg) translateX(5px); }
     }
 
     .card.disabled {
       pointer-events: none;
+    }
+
+    @keyframes loadingSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    #loadingOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255,255,255,0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    #loadingOverlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .loading-spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid #e0e0e0;
+      border-top-color: #e67e22;
+      border-radius: 50%;
+      animation: loadingSpin 0.8s linear infinite;
     }
 
     #victoryOverlay {
@@ -360,7 +431,6 @@
       .stats { font-size: 0.72rem; gap: 6px; }
       #board { gap: 4px; }
       .card-back::after { font-size: 1.5rem; }
-      .card-front .card-emoji { font-size: 1.6rem; }
       .victory-content { padding: 20px 18px; }
       .victory-content h2 { font-size: 1.3rem; }
     }
@@ -370,7 +440,6 @@
       header h1 { font-size: 0.9rem; }
       .back-link { font-size: 0.75rem; }
       .card-back::after { font-size: 1.2rem; }
-      .card-front .card-emoji { font-size: 1.3rem; }
     }
   </style>
 </head>
@@ -378,7 +447,7 @@
   <div id="app">
     <header>
       <a href="index.html" class="back-link">← Games</a>
-      <h1>🧠 Memory Match</h1>
+      <h1>Memory Match</h1>
       <div class="controls">
         <label>
           Theme
@@ -389,10 +458,10 @@
           <select id="gridSize"></select>
         </label>
         <button class="btn btn-primary" id="newGameBtn">New Game</button>
-        <div class="stats">
+        <div class="stats" id="statsBar">
           <span id="movesDisplay">Moves: 0</span>
-          <span id="matchesDisplay">✓ 0/0</span>
-          <span id="timerDisplay">⏱ 00:00</span>
+          <span id="matchesDisplay">0/0</span>
+          <span id="timerDisplay">0:00</span>
         </div>
       </div>
     </header>
@@ -401,10 +470,14 @@
     </div>
   </div>
 
+  <div id="loadingOverlay">
+    <div class="loading-spinner"></div>
+  </div>
+
   <div id="victoryOverlay">
     <div class="victory-content">
-      <span class="trophy">🎉</span>
-      <h2>Awesome memory!</h2>
+      <span class="trophy">&#127881;</span>
+      <h2>Amazing memory!</h2>
       <p id="victoryMoves"></p>
       <p id="victoryTime"></p>
       <button class="btn btn-primary" id="playAgainBtn">Play Again</button>
@@ -414,102 +487,116 @@
   <div class="confetti-container" id="confettiContainer"></div>
 
   <script>
+    const SHAPE_CLIP = [
+      'circle(50%)',
+      'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)',
+      'polygon(50% 0%, 0% 100%, 100% 100%)',
+      'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)',
+      'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)',
+      'polygon(20% 0%, 0% 20%, 30% 50%, 0% 80%, 20% 100%, 50% 70%, 80% 100%, 100% 80%, 70% 50%, 100% 20%, 80% 0%, 50% 30%)',
+      'polygon(0% 0%, 100% 50%, 0% 100%)',
+      'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
+    ];
+
+    function hashId(id) {
+      let h = 0;
+      for (let i = 0; i < id.length; i++) { h = ((h << 5) - h) + id.charCodeAt(i); h |= 0; }
+      return Math.abs(h);
+    }
+
     const CATEGORIES = {
       animals: {
         name: 'Animals',
-        emoji: '🐾',
         items: [
-          { id: 'dog', name: 'Dog', emoji: '🐕', pal: ['#8B5E3C','#D4A574','#6B4226','#3E2723','#A1887F','#5D4037'] },
-          { id: 'cat', name: 'Cat', emoji: '🐱', pal: ['#FF9800','#FFB74D','#E65100','#BF360C','#FFCC80','#F57C00'] },
-          { id: 'elephant', name: 'Elephant', emoji: '🐘', pal: ['#90A4AE','#607D8B','#455A64','#78909C','#B0BEC5','#546E7A'] },
-          { id: 'lion', name: 'Lion', emoji: '🦁', pal: ['#D4A574','#8B5E3C','#6B4226','#3E2723','#A1887F','#5D4037'] },
-          { id: 'panda', name: 'Panda', emoji: '🐼', pal: ['#212121','#424242','#616161','#FAFAFA','#E0E0E0','#9E9E9E'] },
-          { id: 'rabbit', name: 'Rabbit', emoji: '🐰', pal: ['#F5F5F5','#EEEEEE','#E0E0E0','#BDBDBD','#FFCDD2','#EF9A9A'] },
-          { id: 'penguin', name: 'Penguin', emoji: '🐧', pal: ['#212121','#37474F','#455A64','#FAFAFA','#FF9800','#FFB74D'] },
-          { id: 'fox', name: 'Fox', emoji: '🦊', pal: ['#FF6F00','#FF8F00','#FFA000','#FFB300','#FFFFFF','#E65100'] },
-          { id: 'bear', name: 'Bear', emoji: '🐻', pal: ['#5D4037','#6D4C41','#795548','#8D6E63','#A1887F','#4E342E'] },
-          { id: 'monkey', name: 'Monkey', emoji: '🐵', pal: ['#8D6E63','#6D4C41','#A1887F','#5D4037','#D7CCC8','#BCAAA4'] },
-          { id: 'koala', name: 'Koala', emoji: '🐨', pal: ['#90A4AE','#B0BEC5','#78909C','#607D8B','#CFD8DC','#546E7A'] },
-          { id: 'tiger', name: 'Tiger', emoji: '🐯', pal: ['#FF8F00','#FF6F00','#E65100','#212121','#FFFFFF','#FFB300'] },
-          { id: 'owl', name: 'Owl', emoji: '🦉', pal: ['#4E342E','#5D4037','#795548','#8D6E63','#FFCC80','#D7CCC8'] },
-          { id: 'deer', name: 'Deer', emoji: '🦌', pal: ['#A1887F','#8D6E63','#6D4C41','#5D4037','#D7CCC8','#BCAAA4'] },
-          { id: 'dolphin', name: 'Dolphin', emoji: '🐬', pal: ['#42A5F5','#1E88E5','#1565C0','#90CAF9','#BBDEFB','#0D47A1'] },
-          { id: 'giraffe', name: 'Giraffe', emoji: '🦒', pal: ['#FFB300','#FF8F00','#FF6F00','#8D6E63','#A1887F','#E65100'] },
-          { id: 'zebra', name: 'Zebra', emoji: '🦓', pal: ['#212121','#424242','#616161','#FAFAFA','#E0E0E0','#9E9E9E'] },
-          { id: 'hippo', name: 'Hippo', emoji: '🦛', pal: ['#78909C','#90A4AE','#607D8B','#B0BEC5','#455A64','#546E7A'] },
-          { id: 'parrot', name: 'Parrot', emoji: '🦜', pal: ['#E53935','#FB8C00','#43A047','#1E88E5','#FDD835','#8E24AA'] },
-          { id: 'turtle', name: 'Turtle', emoji: '🐢', pal: ['#43A047','#388E3C','#2E7D32','#1B5E20','#A5D6A7','#81C784'] },
-          { id: 'flamingo', name: 'Flamingo', emoji: '🦩', pal: ['#F48FB1','#EC407A','#D81B60','#F06292','#FF80AB','#C2185B'] },
-          { id: 'sloth', name: 'Sloth', emoji: '🦥', pal: ['#8D6E63','#6D4C41','#A1887F','#5D4037','#D7CCC8','#BCAAA4'] },
-          { id: 'whale', name: 'Whale', emoji: '🐋', pal: ['#1565C0','#1976D2','#1E88E5','#42A5F5','#90CAF9','#0D47A1'] },
-          { id: 'butterfly', name: 'Butterfly', emoji: '🦋', pal: ['#7B1FA2','#9C27B0','#AB47BC','#CE93D8','#E1BEE7','#4A148C'] },
-          { id: 'hedgehog', name: 'Hedgehog', emoji: '🦔', pal: ['#6D4C41','#5D4037','#8D6E63','#A1887F','#D7CCC8','#4E342E'] },
+          { id: 'dog', name: 'Dog', query: 'dog,animal', pal: ['#8B5E3C','#D4A574','#6B4226','#3E2723','#A1887F','#5D4037'] },
+          { id: 'cat', name: 'Cat', query: 'cat,kitten', pal: ['#FF9800','#FFB74D','#E65100','#BF360C','#FFCC80','#F57C00'] },
+          { id: 'elephant', name: 'Elephant', query: 'elephant,animal', pal: ['#90A4AE','#607D8B','#455A64','#78909C','#B0BEC5','#546E7A'] },
+          { id: 'lion', name: 'Lion', query: 'lion,animal', pal: ['#D4A574','#8B5E3C','#6B4226','#3E2723','#A1887F','#5D4037'] },
+          { id: 'panda', name: 'Panda', query: 'panda,bear', pal: ['#212121','#424242','#616161','#FAFAFA','#E0E0E0','#9E9E9E'] },
+          { id: 'rabbit', name: 'Rabbit', query: 'rabbit,bunny', pal: ['#F5F5F5','#EEEEEE','#E0E0E0','#BDBDBD','#FFCDD2','#EF9A9A'] },
+          { id: 'penguin', name: 'Penguin', query: 'penguin,bird', pal: ['#212121','#37474F','#455A64','#FAFAFA','#FF9800','#FFB74D'] },
+          { id: 'fox', name: 'Fox', query: 'fox,animal', pal: ['#FF6F00','#FF8F00','#FFA000','#FFB300','#FFFFFF','#E65100'] },
+          { id: 'bear', name: 'Bear', query: 'bear,brown-bear', pal: ['#5D4037','#6D4C41','#795548','#8D6E63','#A1887F','#4E342E'] },
+          { id: 'monkey', name: 'Monkey', query: 'monkey,primate', pal: ['#8D6E63','#6D4C41','#A1887F','#5D4037','#D7CCC8','#BCAAA4'] },
+          { id: 'koala', name: 'Koala', query: 'koala,animal', pal: ['#90A4AE','#B0BEC5','#78909C','#607D8B','#CFD8DC','#546E7A'] },
+          { id: 'tiger', name: 'Tiger', query: 'tiger,big-cat', pal: ['#FF8F00','#FF6F00','#E65100','#212121','#FFFFFF','#FFB300'] },
+          { id: 'owl', name: 'Owl', query: 'owl,bird', pal: ['#4E342E','#5D4037','#795548','#8D6E63','#FFCC80','#D7CCC8'] },
+          { id: 'deer', name: 'Deer', query: 'deer,animal', pal: ['#A1887F','#8D6E63','#6D4C41','#5D4037','#D7CCC8','#BCAAA4'] },
+          { id: 'dolphin', name: 'Dolphin', query: 'dolphin,mammal', pal: ['#42A5F5','#1E88E5','#1565C0','#90CAF9','#BBDEFB','#0D47A1'] },
+          { id: 'giraffe', name: 'Giraffe', query: 'giraffe,animal', pal: ['#FFB300','#FF8F00','#FF6F00','#8D6E63','#A1887F','#E65100'] },
+          { id: 'zebra', name: 'Zebra', query: 'zebra,animal', pal: ['#212121','#424242','#616161','#FAFAFA','#E0E0E0','#9E9E9E'] },
+          { id: 'hippo', name: 'Hippo', query: 'hippopotamus,animal', pal: ['#78909C','#90A4AE','#607D8B','#B0BEC5','#455A64','#546E7A'] },
+          { id: 'parrot', name: 'Parrot', query: 'parrot,bird', pal: ['#E53935','#FB8C00','#43A047','#1E88E5','#FDD835','#8E24AA'] },
+          { id: 'turtle', name: 'Turtle', query: 'turtle,reptile', pal: ['#43A047','#388E3C','#2E7D32','#1B5E20','#A5D6A7','#81C784'] },
+          { id: 'flamingo', name: 'Flamingo', query: 'flamingo,bird', pal: ['#F48FB1','#EC407A','#D81B60','#F06292','#FF80AB','#C2185B'] },
+          { id: 'sloth', name: 'Sloth', query: 'sloth,animal', pal: ['#8D6E63','#6D4C41','#A1887F','#5D4037','#D7CCC8','#BCAAA4'] },
+          { id: 'whale', name: 'Whale', query: 'whale,ocean', pal: ['#1565C0','#1976D2','#1E88E5','#42A5F5','#90CAF9','#0D47A1'] },
+          { id: 'butterfly', name: 'Butterfly', query: 'butterfly,insect', pal: ['#7B1FA2','#9C27B0','#AB47BC','#CE93D8','#E1BEE7','#4A148C'] },
+          { id: 'hedgehog', name: 'Hedgehog', query: 'hedgehog,animal', pal: ['#6D4C41','#5D4037','#8D6E63','#A1887F','#D7CCC8','#4E342E'] },
         ]
       },
       vegetables: {
         name: 'Vegetables',
-        emoji: '🥗',
         items: [
-          { id: 'carrot', name: 'Carrot', emoji: '🥕', pal: ['#FF6F00','#E65100','#FF8F00','#BF360C','#FFB300','#FFA000'] },
-          { id: 'broccoli', name: 'Broccoli', emoji: '🥦', pal: ['#2E7D32','#388E3C','#43A047','#1B5E20','#A5D6A7','#81C784'] },
-          { id: 'tomato', name: 'Tomato', emoji: '🍅', pal: ['#E53935','#D32F2F','#C62828','#EF5350','#FFCDD2','#B71C1C'] },
-          { id: 'corn', name: 'Corn', emoji: '🌽', pal: ['#FDD835','#FBC02D','#F9A825','#FFF59D','#FFF9C4','#F57F17'] },
-          { id: 'bell-pepper', name: 'Bell Pepper', emoji: '🫑', pal: ['#E53935','#43A047','#FDD835','#FF8F00','#EF5350','#81C784'] },
-          { id: 'lettuce', name: 'Lettuce', emoji: '🥬', pal: ['#43A047','#66BB6A','#81C784','#2E7D32','#A5D6A7','#C8E6C9'] },
-          { id: 'eggplant', name: 'Eggplant', emoji: '🍆', pal: ['#4A148C','#6A1B9A','#7B1FA2','#9C27B0','#CE93D8','#3F51B5'] },
-          { id: 'pumpkin', name: 'Pumpkin', emoji: '🎃', pal: ['#E65100','#FF6F00','#FF8F00','#FFB300','#BF360C','#FFA000'] },
-          { id: 'cucumber', name: 'Cucumber', emoji: '🥒', pal: ['#388E3C','#43A047','#2E7D32','#66BB6A','#81C784','#1B5E20'] },
-          { id: 'mushroom', name: 'Mushroom', emoji: '🍄', pal: ['#D7CCC8','#BCAAA4','#A1887F','#8D6E63','#EF5350','#FFCDD2'] },
-          { id: 'onion', name: 'Onion', emoji: '🧅', pal: ['#FFCC80','#FFB74D','#FFA726','#FF8A65','#D7CCC8','#BCAAA4'] },
-          { id: 'potato', name: 'Potato', emoji: '🥔', pal: ['#A1887F','#8D6E63','#BCAAA4','#D7CCC8','#6D4C41','#5D4037'] },
-          { id: 'avocado', name: 'Avocado', emoji: '🥑', pal: ['#33691E','#558B2F','#689F38','#7CB342','#8BC34A','#1B5E20'] },
-          { id: 'peas', name: 'Peas', emoji: '🫛', pal: ['#43A047','#66BB6A','#81C784','#2E7D32','#A5D6A7','#C8E6C9'] },
-          { id: 'chili', name: 'Chili', emoji: '🌶️', pal: ['#C62828','#D32F2F','#E53935','#EF5350','#B71C1C','#FFCDD2'] },
-          { id: 'cabbage', name: 'Cabbage', emoji: '🥬', pal: ['#81C784','#A5D6A7','#C8E6C9','#66BB6A','#43A047','#E8F5E9'] },
-          { id: 'beetroot', name: 'Beetroot', emoji: '🫒', pal: ['#8E24AA','#7B1FA2','#6A1B9A','#AB47BC','#CE93D8','#4A148C'] },
-          { id: 'garlic', name: 'Garlic', emoji: '🧄', pal: ['#F5F5F5','#EEEEEE','#E0E0E0','#BDBDBD','#9E9E9E','#FAFAFA'] },
-          { id: 'ginger', name: 'Ginger', emoji: '🫚', pal: ['#BCAAA4','#A1887F','#8D6E63','#D7CCC8','#6D4C41','#5D4037'] },
-          { id: 'radish', name: 'Radish', emoji: '🫛', pal: ['#E53935','#EF5350','#F44336','#D32F2F','#C62828','#B71C1C'] },
+          { id: 'carrot', name: 'Carrot', query: 'carrot,vegetable', pal: ['#FF6F00','#E65100','#FF8F00','#BF360C','#FFB300','#FFA000'] },
+          { id: 'broccoli', name: 'Broccoli', query: 'broccoli,vegetable', pal: ['#2E7D32','#388E3C','#43A047','#1B5E20','#A5D6A7','#81C784'] },
+          { id: 'tomato', name: 'Tomato', query: 'tomato,vegetable', pal: ['#E53935','#D32F2F','#C62828','#EF5350','#FFCDD2','#B71C1C'] },
+          { id: 'corn', name: 'Corn', query: 'corn,maize', pal: ['#FDD835','#FBC02D','#F9A825','#FFF59D','#FFF9C4','#F57F17'] },
+          { id: 'bell-pepper', name: 'Bell Pepper', query: 'bell-pepper,vegetable', pal: ['#E53935','#43A047','#FDD835','#FF8F00','#EF5350','#81C784'] },
+          { id: 'lettuce', name: 'Lettuce', query: 'lettuce,vegetable', pal: ['#43A047','#66BB6A','#81C784','#2E7D32','#A5D6A7','#C8E6C9'] },
+          { id: 'eggplant', name: 'Eggplant', query: 'eggplant,aubergine', pal: ['#4A148C','#6A1B9A','#7B1FA2','#9C27B0','#CE93D8','#3F51B5'] },
+          { id: 'pumpkin', name: 'Pumpkin', query: 'pumpkin,squash', pal: ['#E65100','#FF6F00','#FF8F00','#FFB300','#BF360C','#FFA000'] },
+          { id: 'cucumber', name: 'Cucumber', query: 'cucumber,vegetable', pal: ['#388E3C','#43A047','#2E7D32','#66BB6A','#81C784','#1B5E20'] },
+          { id: 'mushroom', name: 'Mushroom', query: 'mushroom,fungus', pal: ['#D7CCC8','#BCAAA4','#A1887F','#8D6E63','#EF5350','#FFCDD2'] },
+          { id: 'onion', name: 'Onion', query: 'onion,vegetable', pal: ['#FFCC80','#FFB74D','#FFA726','#FF8A65','#D7CCC8','#BCAAA4'] },
+          { id: 'potato', name: 'Potato', query: 'potato,vegetable', pal: ['#A1887F','#8D6E63','#BCAAA4','#D7CCC8','#6D4C41','#5D4037'] },
+          { id: 'avocado', name: 'Avocado', query: 'avocado,fruit', pal: ['#33691E','#558B2F','#689F38','#7CB342','#8BC34A','#1B5E20'] },
+          { id: 'peas', name: 'Peas', query: 'peas,vegetable', pal: ['#43A047','#66BB6A','#81C784','#2E7D32','#A5D6A7','#C8E6C9'] },
+          { id: 'chili', name: 'Chili', query: 'chili-pepper,spicy', pal: ['#C62828','#D32F2F','#E53935','#EF5350','#B71C1C','#FFCDD2'] },
+          { id: 'cabbage', name: 'Cabbage', query: 'cabbage,vegetable', pal: ['#81C784','#A5D6A7','#C8E6C9','#66BB6A','#43A047','#E8F5E9'] },
+          { id: 'beetroot', name: 'Beetroot', query: 'beetroot,beet', pal: ['#8E24AA','#7B1FA2','#6A1B9A','#AB47BC','#CE93D8','#4A148C'] },
+          { id: 'garlic', name: 'Garlic', query: 'garlic,vegetable', pal: ['#F5F5F5','#EEEEEE','#E0E0E0','#BDBDBD','#9E9E9E','#FAFAFA'] },
+          { id: 'ginger', name: 'Ginger', query: 'ginger,root', pal: ['#BCAAA4','#A1887F','#8D6E63','#D7CCC8','#6D4C41','#5D4037'] },
+          { id: 'radish', name: 'Radish', query: 'radish,vegetable', pal: ['#E53935','#EF5350','#F44336','#D32F2F','#C62828','#B71C1C'] },
         ]
       },
       sports: {
         name: 'Sports',
-        emoji: '⚽',
         items: [
-          { id: 'soccer', name: 'Soccer', emoji: '⚽', pal: ['#212121','#424242','#616161','#FAFAFA','#E0E0E0','#9E9E9E'] },
-          { id: 'basketball', name: 'Basketball', emoji: '🏀', pal: ['#E65100','#FF6F00','#FF8F00','#FFB300','#BF360C','#FFA000'] },
-          { id: 'tennis', name: 'Tennis', emoji: '🎾', pal: ['#C8E6C9','#A5D6A7','#81C784','#66BB6A','#FDD835','#FBC02D'] },
-          { id: 'swimming', name: 'Swimming', emoji: '🏊', pal: ['#1E88E5','#42A5F5','#1565C0','#90CAF9','#BBDEFB','#0D47A1'] },
-          { id: 'cycling', name: 'Cycling', emoji: '🚴', pal: ['#E53935','#D32F2F','#C62828','#EF5350','#B71C1C','#FFCDD2'] },
-          { id: 'baseball', name: 'Baseball', emoji: '⚾', pal: ['#F5F5F5','#EEEEEE','#E0E0E0','#BDBDBD','#D32F2F','#C62828'] },
-          { id: 'running', name: 'Running', emoji: '🏃', pal: ['#42A5F5','#1E88E5','#1565C0','#90CAF9','#0D47A1','#BBDEFB'] },
-          { id: 'surfing', name: 'Surfing', emoji: '🏄', pal: ['#00ACC1','#26C6DA','#00BCD4','#80DEEA','#4DD0E1','#00838F'] },
-          { id: 'skiing', name: 'Skiing', emoji: '⛷️', pal: ['#BBDEFB','#90CAF9','#64B5F6','#42A5F5','#1E88E5','#1565C0'] },
-          { id: 'gymnastics', name: 'Gymnastics', emoji: '🤸', pal: ['#E91E63','#F06292','#EC407A','#D81B60','#C2185B','#F48FB1'] },
-          { id: 'volleyball', name: 'Volleyball', emoji: '🏐', pal: ['#FFB300','#FF8F00','#FF6F00','#FDD835','#FFF59D','#E65100'] },
-          { id: 'hockey', name: 'Hockey', emoji: '🏒', pal: ['#1565C0','#1976D2','#1E88E5','#42A5F5','#E53935','#D32F2F'] },
-          { id: 'archery', name: 'Archery', emoji: '🏹', pal: ['#6D4C41','#5D4037','#8D6E63','#A1887F','#D7CCC8','#4E342E'] },
-          { id: 'boxing', name: 'Boxing', emoji: '🥊', pal: ['#D32F2F','#C62828','#B71C1C','#E53935','#EF5350','#FFCDD2'] },
-          { id: 'fencing', name: 'Fencing', emoji: '🤺', pal: ['#FAFAFA','#F5F5F5','#EEEEEE','#E0E0E0','#9E9E9E','#BDBDBD'] },
-          { id: 'skateboarding', name: 'Skateboarding', emoji: '🛹', pal: ['#FF6F00','#E65100','#BF360C','#FF8F00','#FFB300','#FFA000'] },
+          { id: 'soccer', name: 'Soccer', query: 'soccer,football', pal: ['#212121','#424242','#616161','#FAFAFA','#E0E0E0','#9E9E9E'] },
+          { id: 'basketball', name: 'Basketball', query: 'basketball,sport', pal: ['#E65100','#FF6F00','#FF8F00','#FFB300','#BF360C','#FFA000'] },
+          { id: 'tennis', name: 'Tennis', query: 'tennis,sport', pal: ['#C8E6C9','#A5D6A7','#81C784','#66BB6A','#FDD835','#FBC02D'] },
+          { id: 'swimming', name: 'Swimming', query: 'swimming,pool', pal: ['#1E88E5','#42A5F5','#1565C0','#90CAF9','#BBDEFB','#0D47A1'] },
+          { id: 'cycling', name: 'Cycling', query: 'cycling,bicycle', pal: ['#E53935','#D32F2F','#C62828','#EF5350','#B71C1C','#FFCDD2'] },
+          { id: 'baseball', name: 'Baseball', query: 'baseball,sport', pal: ['#F5F5F5','#EEEEEE','#E0E0E0','#BDBDBD','#D32F2F','#C62828'] },
+          { id: 'running', name: 'Running', query: 'running,jogging', pal: ['#42A5F5','#1E88E5','#1565C0','#90CAF9','#0D47A1','#BBDEFB'] },
+          { id: 'surfing', name: 'Surfing', query: 'surfing,wave', pal: ['#00ACC1','#26C6DA','#00BCD4','#80DEEA','#4DD0E1','#00838F'] },
+          { id: 'skiing', name: 'Skiing', query: 'skiing,skier', pal: ['#BBDEFB','#90CAF9','#64B5F6','#42A5F5','#1E88E5','#1565C0'] },
+          { id: 'gymnastics', name: 'Gymnastics', query: 'gymnastics,gymnast', pal: ['#E91E63','#F06292','#EC407A','#D81B60','#C2185B','#F48FB1'] },
+          { id: 'volleyball', name: 'Volleyball', query: 'volleyball,sport', pal: ['#FFB300','#FF8F00','#FF6F00','#FDD835','#FFF59D','#E65100'] },
+          { id: 'hockey', name: 'Hockey', query: 'hockey,sport', pal: ['#1565C0','#1976D2','#1E88E5','#42A5F5','#E53935','#D32F2F'] },
+          { id: 'archery', name: 'Archery', query: 'archery,archer', pal: ['#6D4C41','#5D4037','#8D6E63','#A1887F','#D7CCC8','#4E342E'] },
+          { id: 'boxing', name: 'Boxing', query: 'boxing,sport', pal: ['#D32F2F','#C62828','#B71C1C','#E53935','#EF5350','#FFCDD2'] },
+          { id: 'fencing', name: 'Fencing', query: 'fencing,sport', pal: ['#FAFAFA','#F5F5F5','#EEEEEE','#E0E0E0','#9E9E9E','#BDBDBD'] },
+          { id: 'skateboarding', name: 'Skateboarding', query: 'skateboarding,skate', pal: ['#FF6F00','#E65100','#BF360C','#FF8F00','#FFB300','#FFA000'] },
         ]
       }
     };
 
     const GRID_OPTIONS = [
-      { rows: 2, cols: 2, label: '2×2', pairs: 2 },
-      { rows: 2, cols: 3, label: '2×3', pairs: 3 },
-      { rows: 2, cols: 4, label: '2×4', pairs: 4 },
-      { rows: 2, cols: 5, label: '2×5', pairs: 5 },
-      { rows: 3, cols: 4, label: '3×4', pairs: 6 },
-      { rows: 4, cols: 4, label: '4×4', pairs: 8 },
-      { rows: 4, cols: 5, label: '4×5', pairs: 10 },
-      { rows: 4, cols: 6, label: '4×6', pairs: 12 },
-      { rows: 5, cols: 6, label: '5×6', pairs: 15 },
-      { rows: 6, cols: 6, label: '6×6', pairs: 18 },
-      { rows: 6, cols: 8, label: '6×8', pairs: 24 },
-      { rows: 8, cols: 8, label: '8×8', pairs: 32 },
-      { rows: 10, cols: 10, label: '10×10', pairs: 50 },
+      { rows: 2, cols: 2, label: '2x2', pairs: 2 },
+      { rows: 2, cols: 3, label: '2x3', pairs: 3 },
+      { rows: 2, cols: 4, label: '2x4', pairs: 4 },
+      { rows: 2, cols: 5, label: '2x5', pairs: 5 },
+      { rows: 3, cols: 4, label: '3x4', pairs: 6 },
+      { rows: 4, cols: 4, label: '4x4', pairs: 8 },
+      { rows: 4, cols: 5, label: '4x5', pairs: 10 },
+      { rows: 4, cols: 6, label: '4x6', pairs: 12 },
+      { rows: 5, cols: 6, label: '5x6', pairs: 15 },
+      { rows: 6, cols: 6, label: '6x6', pairs: 18 },
+      { rows: 6, cols: 8, label: '6x8', pairs: 24 },
+      { rows: 8, cols: 8, label: '8x8', pairs: 32 },
+      { rows: 10, cols: 10, label: '10x10', pairs: 50 },
     ];
 
     const state = {
@@ -525,6 +612,7 @@
       timerElapsed: 0,
       busy: false,
       gameActive: false,
+      loadedImages: {},
     };
 
     const $ = (sel, ctx) => (ctx || document).querySelector(sel);
@@ -534,7 +622,9 @@
     const movesDisplay = $('#movesDisplay');
     const matchesDisplay = $('#matchesDisplay');
     const timerDisplay = $('#timerDisplay');
+    const statsBar = $('#statsBar');
     const newGameBtn = $('#newGameBtn');
+    const loadingOverlay = $('#loadingOverlay');
     const victoryOverlay = $('#victoryOverlay');
     const victoryMoves = $('#victoryMoves');
     const victoryTime = $('#victoryTime');
@@ -546,10 +636,9 @@
       for (const [key, cat] of Object.entries(CATEGORIES)) {
         const opt = document.createElement('option');
         opt.value = key;
-        opt.textContent = cat.emoji + ' ' + cat.name;
+        opt.textContent = cat.name;
         categorySelect.appendChild(opt);
       }
-
       GRID_OPTIONS.forEach(g => {
         const opt = document.createElement('option');
         opt.value = g.rows + 'x' + g.cols;
@@ -571,11 +660,16 @@
       return arr;
     }
 
+    function getFallbackShape(id) {
+      return SHAPE_CLIP[hashId(id) % SHAPE_CLIP.length];
+    }
+
     function startGame() {
       stopTimer();
       if (confettiTimer) clearTimeout(confettiTimer);
       confettiContainer.innerHTML = '';
       victoryOverlay.classList.remove('show');
+      statsBar.classList.remove('running');
 
       state.moves = 0;
       state.matchedPairs = 0;
@@ -584,6 +678,7 @@
       state.flipped = [];
       state.busy = false;
       state.gameActive = true;
+      state.loadedImages = {};
 
       const catKey = categorySelect.value;
       state.category = catKey;
@@ -602,20 +697,52 @@
         cardPairs.push({ id: item.id, pairId: i, item: item, key: item.id + '-b' });
       });
       shuffle(cardPairs);
-
       state.cards = cardPairs;
+
       updateStats();
-      timerDisplay.textContent = '⏱ 00:00';
+      timerDisplay.textContent = '0:00';
       movesDisplay.textContent = 'Moves: 0';
 
-      buildBoard();
+      preloadImages(selected, () => {
+        buildBoard();
+      });
+    }
+
+    function preloadImages(items, callback) {
+      loadingOverlay.classList.add('show');
+      let loaded = 0;
+      const total = items.length;
+      if (total === 0) { loadingOverlay.classList.remove('show'); callback(); return; }
+
+      items.forEach(item => {
+        const img = new Image();
+        const timeout = setTimeout(() => {
+          item.imgFailed = true;
+          loaded++;
+          if (loaded >= total) { loadingOverlay.classList.remove('show'); callback(); }
+        }, 6000);
+
+        img.onload = () => {
+          clearTimeout(timeout);
+          state.loadedImages[item.id] = img;
+          loaded++;
+          if (loaded >= total) { loadingOverlay.classList.remove('show'); callback(); }
+        };
+
+        img.onerror = () => {
+          clearTimeout(timeout);
+          item.imgFailed = true;
+          loaded++;
+          if (loaded >= total) { loadingOverlay.classList.remove('show'); callback(); }
+        };
+
+        img.src = 'https://source.unsplash.com/featured/400x400/?' + encodeURIComponent(item.query);
+      });
     }
 
     function buildBoard() {
       boardEl.innerHTML = '';
       const grid = state.grid;
-      const total = grid.rows * grid.cols;
-
       boardEl.style.gridTemplateColumns = 'repeat(' + grid.cols + ', 1fr)';
       boardEl.style.gridTemplateRows = 'repeat(' + grid.rows + ', 1fr)';
 
@@ -624,6 +751,7 @@
       state.cards.forEach((card, i) => {
         const el = document.createElement('div');
         el.className = 'card disabled';
+        el.style.animationDelay = (i * 0.05) + 's';
         el.dataset.index = i;
         el.dataset.pairId = card.pairId;
         el.dataset.matched = 'false';
@@ -636,11 +764,20 @@
 
         const front = document.createElement('div');
         front.className = 'card-face card-front';
-        front.style.background = 'linear-gradient(135deg, ' + card.item.pal.slice(0, 3).join(',') + ')';
-        const emojiSpan = document.createElement('span');
-        emojiSpan.className = 'card-emoji';
-        emojiSpan.textContent = card.item.emoji;
-        front.appendChild(emojiSpan);
+
+        const img = state.loadedImages[card.item.id];
+        if (img) {
+          front.style.backgroundImage = 'url(' + img.src + ')';
+        } else {
+          const pal = card.item.pal;
+          front.style.background = 'linear-gradient(135deg, ' + pal[0] + ', ' + pal[1] + ', ' + pal[2] + ')';
+          const shape = document.createElement('div');
+          shape.className = 'shape-fallback';
+          shape.style.clipPath = getFallbackShape(card.item.id);
+          shape.style.webkitClipPath = getFallbackShape(card.item.id);
+          shape.style.background = 'linear-gradient(135deg, ' + pal[3] + ', ' + pal[4] + ')';
+          front.appendChild(shape);
+        }
 
         inner.appendChild(back);
         inner.appendChild(front);
@@ -663,6 +800,7 @@
         if (!state.timerStart) {
           state.timerStart = Date.now();
           state.timerInterval = setInterval(updateTimer, 1000);
+          statsBar.classList.add('running');
         }
         updateTimer();
       });
@@ -700,10 +838,12 @@
           updateStats();
           state.flipped = [];
           state.busy = false;
+          state.loadedImages[first.card.item.id] = null;
 
           if (state.matchedPairs === state.totalPairs) {
             state.gameActive = false;
             stopTimer();
+            statsBar.classList.remove('running');
             setTimeout(showVictory, 500);
           }
         }, 400);
@@ -721,16 +861,16 @@
 
     function updateStats() {
       movesDisplay.textContent = 'Moves: ' + state.moves;
-      matchesDisplay.textContent = '✓ ' + state.matchedPairs + '/' + state.totalPairs;
+      matchesDisplay.textContent = state.matchedPairs + '/' + state.totalPairs;
     }
 
     function updateTimer() {
       if (state.timerStart) {
         const elapsed = Math.floor((Date.now() - state.timerStart) / 1000);
         state.timerElapsed = elapsed;
-        const mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
-        const secs = String(elapsed % 60).padStart(2, '0');
-        timerDisplay.textContent = '⏱ ' + mins + ':' + secs;
+        const mins = Math.floor(elapsed / 60);
+        const secs = elapsed % 60;
+        timerDisplay.textContent = mins + ':' + String(secs).padStart(2, '0');
       }
     }
 
@@ -743,9 +883,9 @@
 
     function showVictory() {
       victoryMoves.textContent = 'Moves: ' + state.moves;
-      const mins = String(Math.floor(state.timerElapsed / 60)).padStart(2, '0');
-      const secs = String(state.timerElapsed % 60).padStart(2, '0');
-      victoryTime.textContent = 'Time: ' + mins + ':' + secs;
+      const mins = Math.floor(state.timerElapsed / 60);
+      const secs = state.timerElapsed % 60;
+      victoryTime.textContent = 'Time: ' + mins + ':' + String(secs).padStart(2, '0');
       victoryOverlay.classList.add('show');
       launchConfetti();
     }
@@ -755,7 +895,7 @@
       confettiContainer.innerHTML = '';
       const colors = ['#e74c3c', '#f1c40f', '#2ecc71', '#3498db', '#9b59b6', '#e67e22', '#1abc9c', '#ff6b6b'];
       const frag = document.createDocumentFragment();
-      for (let i = 0; i < 80; i++) {
+      for (let i = 0; i < 100; i++) {
         const el = document.createElement('div');
         el.className = 'confetti';
         el.style.left = Math.random() * 100 + '%';
@@ -765,11 +905,11 @@
         el.style.height = (6 + Math.random() * 8) + 'px';
         el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
         el.style.animationDuration = (2 + Math.random() * 2) + 's';
-        el.style.animationDelay = Math.random() * 1.5 + 's';
+        el.style.animationDelay = Math.random() * 2 + 's';
         frag.appendChild(el);
       }
       confettiContainer.appendChild(frag);
-      confettiTimer = setTimeout(() => { confettiContainer.innerHTML = ''; }, 5000);
+      confettiTimer = setTimeout(() => { confettiContainer.innerHTML = ''; }, 6000);
     }
 
     categorySelect.addEventListener('change', startGame);
